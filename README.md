@@ -569,6 +569,7 @@ CI runs the suite on Python 3.10, 3.11 and 3.12 and performs a live lab smoke ru
 | [`extras/README.md`](extras/README.md) | Templates and wordlists index |
 | [`launch/LAUNCH.md`](launch/LAUNCH.md) | Show HN, X thread, Reddit posts and title hooks |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Dev setup, invariants, plugin guide, PR checklist |
+| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting, threat model, lab binding, and scope-enforcement assumptions |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Community expectations |
 
 ---
