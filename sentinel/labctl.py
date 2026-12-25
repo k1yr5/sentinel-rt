@@ -287,6 +287,13 @@ def _bind_available(family: int, address: Tuple[Any, ...]) -> bool:
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
             except OSError:
                 pass
+        elif os.name != "nt":
+            # On POSIX, allow binding over dead TIME_WAIT sockets left by HTTP probes
+            # while still failing with EADDRINUSE if a process is actively listening.
+            try:
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            except OSError:
+                pass
         sock.bind(address)
         return True
     except OSError:
@@ -325,9 +332,14 @@ def _port_available(port: int) -> bool:
             probe = None
         if probe is not None:
             try:
-                if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
                     try:
                         probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                    except OSError:
+                        pass
+                elif os.name != "nt":
+                    try:
+                        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                     except OSError:
                         pass
                 probe.bind(("::", port))
