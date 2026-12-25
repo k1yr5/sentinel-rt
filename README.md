@@ -8,7 +8,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](#requirements)
 [![Core dependencies: 0](https://img.shields.io/badge/core%20dependencies-0%20(stdlib)-success)](#requirements)
-[![Tests: 95 passing](https://img.shields.io/badge/tests-95%20passing-brightgreen)](#tests)
+[![Tests: 118 passing](https://img.shields.io/badge/tests-118%20passing-brightgreen)](#tests)
 [![Evidence: SHA-256 manifest](https://img.shields.io/badge/evidence-SHA--256%20manifest-blueviolet)](#receipts-not-vibes)
 [![Planner: rule &#124; llm](https://img.shields.io/badge/planner-rule%20%7C%20llm-informational)](#planners)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
@@ -525,9 +525,10 @@ python -m unittest discover -s tests -v
 pytest -q
 ```
 
-The 95-test suite covers:
+The 118-test suite covers:
 
 - scope enforcement: out-of-scope refusal, loopback not implicit, excludes always winning (host/port/IP/CIDR/hostname), URL port restrictions, CIDR expansion caps, DNS failure, mixed in/out-of-scope resolution, authorization gate;
+- adversarial QA regressions: non-finite `rate_limit`/`timeout`/LLM timeout rejection before run dir or socket, invisible-only `authorized_by`, invalid UTF-8 and deeply nested scope files wrapped as `ScopeError`, malformed URL paths rejected at scope load, wordlist and `--creds-endpoint` containment, concurrent `lab up` locking, wildcard/loopback port detection, malformed lab state cleanup and orphan listener reaping;
 - requester policy: token bucket burst/refill/thread safety, rate limiter applied by requester, method allowlist, header guards, `max_bytes` truncation, connection errors, redirects refused when out of scope, refusal logging with no socket opened;
 - every check plugin against the real in-process lab HTTP and HTTPS servers, plus synthetic cases for dangerous ports, weak TLS protocols and expired certificates;
 - CVSS v3.1 known-vector scores, Scope-Changed math, Roundup, severity boundaries, invalid vectors;

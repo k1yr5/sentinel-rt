@@ -6,8 +6,10 @@ import json
 import secrets
 from typing import Any, Dict, List
 
+from ..cvss import CVSSError
 from ..findings import make_finding
-from ..requester import Response
+from ..requester import RequestError, Response
+from ..scope import OutOfScopeError
 from .base import CheckContext, Plugin, endpoint_url
 
 PLUGIN_ID = "default-credentials"
@@ -46,20 +48,28 @@ def run(ctx: CheckContext) -> List[Dict[str, Any]]:
     if not ctx.creds:
         return findings
     for endpoint in ctx.web_endpoints:
-        url = endpoint_url(endpoint["origin"], ctx.creds_endpoint)
+        cred_path = ctx.creds_endpoint if isinstance(ctx.creds_endpoint, str) and ctx.creds_endpoint else "/api/login"
+        url = endpoint_url(endpoint["origin"], cred_path)
         invalid_user = f"sentinel_invalid_{secrets.token_hex(4)}"
         invalid_pass = f"invalid-{secrets.token_hex(6)}"
-        baseline = _post_login(
-            ctx, url, invalid_user, invalid_pass, f"check:{PLUGIN_ID}:baseline"
-        )
+        try:
+            baseline = _post_login(
+                ctx, url, invalid_user, invalid_pass, f"check:{PLUGIN_ID}:baseline"
+            )
+        except (OutOfScopeError, RequestError):
+            # Refused probe path is already audited; skip this endpoint's credential probe.
+            continue
         if baseline.error is not None or baseline.status is None:
             continue
         for username, password in ctx.creds:
-            response = _post_login(ctx, url, username, password, f"check:{PLUGIN_ID}")
+            try:
+                response = _post_login(ctx, url, username, password, f"check:{PLUGIN_ID}")
+            except (OutOfScopeError, RequestError):
+                continue
             if not looks_authenticated(response, baseline):
                 continue
-            findings.append(
-                make_finding(
+            try:
+                finding = make_finding(
                     plugin=PLUGIN_ID,
                     title=f"Default credentials accepted for user '{username}'",
                     vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
@@ -102,7 +112,9 @@ def run(ctx: CheckContext) -> List[Dict[str, Any]]:
                         },
                     },
                 )
-            )
+            except (CVSSError, TypeError, ValueError):
+                continue
+            findings.append(finding)
     return findings
 
 

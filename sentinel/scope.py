@@ -19,8 +19,10 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import math
 import re
 import socket
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -109,6 +111,17 @@ class Endpoint:
         }
 
 
+def _is_finite_positive(value: Any) -> bool:
+    """True for a finite positive int/float, without OverflowError on huge ints."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        number = float(value)
+    except (OverflowError, ValueError):
+        return False
+    return math.isfinite(number) and number > 0
+
+
 def _validate_port(value: Any, label: str = "port") -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ScopeError(f"{label} must be an integer between 1 and 65535, got {value!r}")
@@ -146,6 +159,64 @@ def split_host_port(entry: str) -> Tuple[str, Optional[int]]:
     return normalize_host(text), None
 
 
+def validate_url_path(path: Any, label: str = "URL path") -> str:
+    """Validate an HTTP request path (shared by scope URLs, wordlists and creds endpoint)."""
+    if not isinstance(path, str) or not path:
+        raise ScopeError(f"{label} must be a non-empty string")
+    if not path.startswith("/"):
+        raise ScopeError(f"{label} must start with '/'")
+    if path.startswith("//"):
+        raise ScopeError(f"{label} must not begin with '//'")
+    if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in path):
+        raise ScopeError(f"{label} contains whitespace or control characters")
+    return path
+
+
+# Characters that render as blank or carry no visible authorization content.
+# Cf/Cc/Zs/Zl/Zp/Mn/Me plus well-known fillers (Hangul fillers, braille blank,
+# soft hyphen). Ordinary names, letters, digits and punctuation all pass.
+_INVISIBLE_AUTH_CHARS = {"\u00ad", "\u115f", "\u1160", "\u2800", "\u3164", "\uffa0"}
+
+
+def _has_visible_authorization(value: str) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    for ch in value:
+        if ch.isspace():
+            continue
+        category = unicodedata.category(ch)
+        if category in {"Cf", "Cc", "Cs", "Co", "Cn", "Zs", "Zl", "Zp", "Mn", "Me"}:
+            continue
+        if ch in _INVISIBLE_AUTH_CHARS:
+            continue
+        normalized = unicodedata.normalize("NFKC", ch)
+        if not normalized.strip():
+            continue
+        return True
+    return False
+
+
+def _safe_json_loads(text: str) -> Any:
+    """json.loads with clean ScopeError wrapping for depth, size and syntax errors.
+
+    Numeric finiteness is validated by the Scope fields that consume numbers
+    (rate_limit, timeout) so callers get a field-specific error and the run
+    gate refuses invalid values before any socket is opened.
+    """
+    try:
+        return json.loads(text)
+    except ScopeError:
+        raise
+    except RecursionError as exc:
+        raise ScopeError("JSON nesting is too deep") from exc
+    except MemoryError as exc:
+        raise ScopeError("JSON document is too large to parse") from exc
+    except json.JSONDecodeError as exc:
+        raise ScopeError(f"invalid JSON: {exc.msg} at line {exc.lineno} column {exc.colno}") from exc
+    except ValueError as exc:
+        raise ScopeError(f"invalid JSON value: {exc}") from exc
+
+
 def parse_rule(entry: Any) -> Rule:
     if not isinstance(entry, str) or not entry.strip():
         raise ScopeError(f"scope entries must be non-empty strings, got {entry!r}")
@@ -154,6 +225,8 @@ def parse_rule(entry: Any) -> Rule:
     if "://" in raw:
         from urllib.parse import urlsplit
 
+        if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in raw):
+            raise ScopeError(f"URL scope entry contains whitespace or control characters: {raw!r}")
         try:
             parsed = urlsplit(raw)
             port = parsed.port
@@ -169,7 +242,7 @@ def parse_rule(entry: Any) -> Rule:
         host = normalize_host(parsed.hostname)
         default = 80 if scheme == "http" else 443
         port = _validate_port(port if port is not None else default, "URL port")
-        path = parsed.path or "/"
+        path = validate_url_path(parsed.path or "/", "URL path")
         ip_obj: Optional[IPAddress] = None
         if is_ip(host):
             ip_obj = ipaddress.ip_address(host)
@@ -232,8 +305,8 @@ def _yaml_scalar(text: str, lineno: int) -> Any:
         return value[1:-1]
     if value.startswith("["):
         try:
-            parsed = json.loads(value)
-        except json.JSONDecodeError as exc:
+            parsed = _safe_json_loads(value)
+        except ScopeError as exc:
             raise ScopeError(f"invalid inline list on line {lineno}: {exc}") from exc
         if not isinstance(parsed, list):
             raise ScopeError(f"expected a list on line {lineno}")
@@ -293,10 +366,7 @@ def parse_yaml_lite(text: str) -> Dict[str, Any]:
 def parse_scope_text(text: str) -> Dict[str, Any]:
     stripped = text.lstrip("\ufeff \t\r\n")
     if stripped.startswith("{"):
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError as exc:
-            raise ScopeError(f"invalid JSON scope file: {exc}") from exc
+        data = _safe_json_loads(text)
         if not isinstance(data, dict):
             raise ScopeError("scope file must contain a JSON object")
         return data
@@ -362,10 +432,16 @@ def _dedupe(items: Iterable[str]) -> List[str]:
 class Scope:
     """Parsed, immutable scope configuration."""
 
-    def __init__(self, data: Dict[str, Any], source_path: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        source_path: Optional[str] = None,
+        _defer_numeric_errors: bool = False,
+    ) -> None:
         if not isinstance(data, dict):
             raise ScopeError("scope must be an object")
         self.source_path = source_path
+        self._config_errors: List[str] = []
         raw_targets = data.get("targets")
         if not isinstance(raw_targets, list) or not raw_targets:
             raise ScopeError("scope field 'targets' must be a non-empty list of hosts, CIDRs or URLs")
@@ -391,8 +467,15 @@ class Scope:
         self.ports: List[int] = ports
 
         raw_rate = data.get("rate_limit", DEFAULT_RATE_LIMIT)
-        if isinstance(raw_rate, bool) or not isinstance(raw_rate, (int, float)) or raw_rate <= 0:
-            raise ScopeError("scope field 'rate_limit' must be a positive number (requests/second)")
+        rate_error = "scope field 'rate_limit' must be a finite positive number (requests/second)"
+        if not _is_finite_positive(raw_rate):
+            is_numeric = isinstance(raw_rate, (int, float)) and not isinstance(raw_rate, bool)
+            if _defer_numeric_errors and is_numeric:
+                # Deferred from from_file: Refused by validate_for_run() before a run.
+                self._config_errors.append(rate_error)
+                raw_rate = DEFAULT_RATE_LIMIT
+            else:
+                raise ScopeError(rate_error)
         self.rate_limit: float = float(raw_rate)
 
         raw_threads = data.get("max_threads", DEFAULT_MAX_THREADS)
@@ -401,8 +484,15 @@ class Scope:
         self.max_threads: int = raw_threads
 
         raw_timeout = data.get("timeout", DEFAULT_TIMEOUT)
-        if isinstance(raw_timeout, bool) or not isinstance(raw_timeout, (int, float)) or raw_timeout <= 0:
-            raise ScopeError("scope field 'timeout' must be a positive number of seconds")
+        timeout_error = "scope field 'timeout' must be a finite positive number of seconds"
+        if not _is_finite_positive(raw_timeout):
+            is_numeric = isinstance(raw_timeout, (int, float)) and not isinstance(raw_timeout, bool)
+            if _defer_numeric_errors and is_numeric:
+                # Deferred from from_file: Refused by validate_for_run() before a run.
+                self._config_errors.append(timeout_error)
+                raw_timeout = DEFAULT_TIMEOUT
+            else:
+                raise ScopeError(timeout_error)
         self.timeout: float = float(raw_timeout)
 
         raw_max_bytes = data.get("max_bytes", DEFAULT_MAX_BYTES)
@@ -433,13 +523,21 @@ class Scope:
             raise ScopeError(f"scope file not found: {file_path}")
         try:
             text = file_path.read_text(encoding="utf-8-sig")
+        except UnicodeError as exc:
+            raise ScopeError(f"cannot read scope file {file_path}: file is not valid UTF-8") from exc
         except OSError as exc:
             raise ScopeError(f"cannot read scope file {file_path}: {exc}") from exc
+        except RecursionError as exc:
+            raise ScopeError(f"cannot read scope file {file_path}: content is too deeply nested") from exc
         try:
             data = parse_scope_text(text)
         except ScopeError as exc:
             raise ScopeError(f"{file_path}: {exc}") from exc
-        return cls(data, source_path=str(path))
+        except (RecursionError, MemoryError, ValueError) as exc:
+            raise ScopeError(f"{file_path}: scope file could not be parsed ({exc.__class__.__name__})") from exc
+        # Non-finite numeric fields are recorded on the Scope and rejected by
+        # validate_for_run() (the CLI calls it before any run directory or socket).
+        return cls(data, source_path=str(path), _defer_numeric_errors=True)
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any], source_path: Optional[str] = None) -> "Scope":
@@ -447,7 +545,9 @@ class Scope:
 
     # ------------------------------------------------------------- enforcement
     def validate_for_run(self) -> None:
-        if not self.authorized_by:
+        if self._config_errors:
+            raise ScopeError("Invalid scope configuration: " + "; ".join(self._config_errors))
+        if not _has_visible_authorization(self.authorized_by):
             raise ScopeError(
                 "Authorization gate refused: scope field 'authorized_by' is missing or empty. "
                 "Name the person or engagement that authorized this assessment before running."

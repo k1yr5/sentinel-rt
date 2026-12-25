@@ -12,6 +12,7 @@ from __future__ import annotations
 import http.client
 import ipaddress
 import json
+import math
 import os
 import socket
 import ssl
@@ -235,8 +236,13 @@ def _sanitize_headers(headers: Optional[Mapping[str, str]]) -> Dict[str, Tuple[s
 def _parse_http_url(url: str) -> Tuple[str, str, int, str]:
     if not isinstance(url, str) or not url.strip():
         raise ValueError("URL is empty")
+    raw_url = url.strip()
+    # urlsplit silently removes CR/LF/TAB; reject raw control characters first so
+    # malformed probe paths are refused and audited instead of being normalised.
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in raw_url):
+        raise ValueError("URL contains control characters")
     try:
-        parsed = urlsplit(url.strip())
+        parsed = urlsplit(raw_url)
         port = parsed.port
     except ValueError as exc:
         raise ValueError(f"invalid URL: {exc}") from exc
@@ -334,10 +340,24 @@ class Requester:
     ) -> None:
         self.scope = scope
         self.audit = audit or AuditLog()
-        self.timeout = float(timeout if timeout is not None else scope.timeout)
-        self.max_bytes = int(max_bytes if max_bytes is not None else scope.max_bytes)
+        deferred_errors = getattr(scope, "_config_errors", None)
+        if deferred_errors:
+            raise ValueError("scope configuration is invalid: " + "; ".join(deferred_errors))
+        if not math.isfinite(float(scope.rate_limit)) or float(scope.rate_limit) <= 0:
+            raise ValueError("scope rate_limit must be a finite positive number")
+        resolved_timeout = float(timeout if timeout is not None else scope.timeout)
+        if not math.isfinite(resolved_timeout) or resolved_timeout <= 0:
+            raise ValueError("timeout must be a finite positive number of seconds")
+        self.timeout = resolved_timeout
+        resolved_max_bytes = int(max_bytes if max_bytes is not None else scope.max_bytes)
+        if resolved_max_bytes < 1:
+            raise ValueError("max_bytes must be positive")
+        self.max_bytes = resolved_max_bytes
         self.max_redirects = int(max_redirects)
-        self.banner_timeout = float(banner_timeout)
+        resolved_banner_timeout = float(banner_timeout)
+        if not math.isfinite(resolved_banner_timeout) or resolved_banner_timeout <= 0:
+            raise ValueError("banner_timeout must be a finite positive number of seconds")
+        self.banner_timeout = resolved_banner_timeout
         self.verify_tls = bool(verify_tls)
         self.limiter = TokenBucket(scope.rate_limit, clock=clock, sleep=sleep)
         self._ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)

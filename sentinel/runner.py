@@ -20,7 +20,7 @@ from .planners import (
 )
 from .report import sort_findings
 from .requester import Requester
-from .scope import Scope
+from .scope import Scope, ScopeError, validate_url_path
 from .stages import STAGE_FUNCS
 from .stages import report_stage
 from .util import utc_now
@@ -84,9 +84,16 @@ class Runner:
         self.planner_name = planner_name or getattr(self.planner, "name", "rule")
         self.scope_display = scope_display if scope_display is not None else scope.source_path
         self.creds = list(creds or [])
-        endpoint = (creds_endpoint or "/api/login").strip()
+        raw_endpoint = creds_endpoint if isinstance(creds_endpoint, str) else "/api/login"
+        endpoint = raw_endpoint.strip() or "/api/login"
+        if "://" in endpoint:
+            raise ScopeError("--creds-endpoint must be a path such as /api/login, not a full URL")
         if not endpoint.startswith("/"):
             endpoint = "/" + endpoint
+        try:
+            validate_url_path(endpoint, "--creds-endpoint")
+        except ScopeError as exc:
+            raise ScopeError(str(exc)) from exc
         self.creds_endpoint = endpoint
 
     # ------------------------------------------------------------------ dry run
@@ -136,9 +143,14 @@ class Runner:
 
     # ------------------------------------------------------------------ execute
     def run(self, dry_run: bool = False) -> Dict[str, Any]:
-        self.scope.validate_for_run()
         if dry_run:
+            # Dry run is strictly offline: validate before doing anything, never create out_dir.
+            self.scope.validate_for_run()
             return self.dry_run()
+        # Prepare the output container (no run directory is created yet); validation
+        # below still happens before a run directory exists or any socket is opened.
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        self.scope.validate_for_run()
 
         run_id, run_dir = self._new_run_dir(self.out_dir)
         evidence_dir = run_dir / "evidence"

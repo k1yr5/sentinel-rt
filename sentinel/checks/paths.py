@@ -7,8 +7,10 @@ import secrets
 from pathlib import Path
 from typing import Any, Dict, List
 
+from ..cvss import CVSSError
 from ..findings import make_finding
-from ..requester import Response
+from ..requester import RequestError, Response
+from ..scope import OutOfScopeError
 from .base import CheckContext, Plugin, endpoint_url, response_is_ok, response_text_lower
 
 PLUGIN_ID = "exposed-paths"
@@ -16,7 +18,14 @@ _WORDLIST = Path(__file__).resolve().parent.parent / "data" / "paths.json"
 
 
 def load_wordlist() -> List[Dict[str, Any]]:
-    return json.loads(_WORDLIST.read_text(encoding="utf-8"))
+    """Load the JSON wordlist; malformed files/entries degrade to an empty/skipped list."""
+    try:
+        data = json.loads(_WORDLIST.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeError, RecursionError, MemoryError):
+        return []
+    if not isinstance(data, list):
+        return []
+    return [entry for entry in data if isinstance(entry, dict)]
 
 
 def _soft_404(response: Response, baseline: Response) -> bool:
@@ -39,20 +48,36 @@ def run(ctx: CheckContext) -> List[Dict[str, Any]]:
         baseline_token = secrets.token_hex(6)
         baseline_path = f"/sentinel-rt-not-found-{baseline_token}"
         baseline_url = endpoint_url(origin, baseline_path)
-        baseline = ctx.requester.request(
-            "GET", baseline_url, purpose=f"check:{PLUGIN_ID}:baseline"
-        )
+        try:
+            baseline = ctx.requester.request(
+                "GET", baseline_url, purpose=f"check:{PLUGIN_ID}:baseline"
+            )
+        except (OutOfScopeError, RequestError):
+            continue
         if baseline.error is not None or baseline.status is None:
             continue
         for entry in wordlist:
-            path = entry["path"]
+            path = entry.get("path")
+            if not isinstance(path, str) or not path:
+                continue
+            title = entry.get("title") if isinstance(entry.get("title"), str) else f"Exposed path: {path}"
+            vector = entry.get("vector")
+            if not isinstance(vector, str):
+                continue
             url = endpoint_url(origin, path)
-            response = ctx.requester.request(
-                "GET", url, purpose=f"check:{PLUGIN_ID}:{path}"
-            )
+            try:
+                response = ctx.requester.request(
+                    "GET", url, purpose=f"check:{PLUGIN_ID}:{path[:80]}"
+                )
+            except (OutOfScopeError, RequestError):
+                # The requester already logged the refused probe path; skip it
+                # and keep checking the rest of the wordlist.
+                continue
             if not response_is_ok(response):
                 continue
             indicator = entry.get("indicator")
+            if indicator is not None and not isinstance(indicator, str):
+                indicator = str(indicator)
             text_lower = response_text_lower(response)
             if indicator and indicator.lower() not in text_lower:
                 continue
@@ -68,19 +93,30 @@ def run(ctx: CheckContext) -> List[Dict[str, Any]]:
                 "length_diff": len(response.body) - len(baseline.body),
                 "indicator_matched": indicator,
             }
-            findings.append(
-                make_finding(
+            description = entry.get("description") if isinstance(entry.get("description"), str) else title
+            rationale = (
+                entry.get("rationale")
+                if isinstance(entry.get("rationale"), str)
+                else "An unexpected path is publicly reachable and may expose sensitive files or functionality."
+            )
+            remediation = (
+                entry.get("remediation")
+                if isinstance(entry.get("remediation"), str)
+                else "Block access to this path at the reverse proxy or application and review whether it is required in production."
+            )
+            try:
+                finding = make_finding(
                     plugin=PLUGIN_ID,
-                    title=entry["title"],
-                    vector=entry["vector"],
+                    title=title,
+                    vector=vector,
                     description=(
-                        f"{entry['description']} The endpoint answered HTTP {response.status} "
+                        f"{description} The endpoint answered HTTP {response.status} "
                         f"with {len(response.body)} bytes (miss baseline: HTTP {baseline.status}, "
                         f"{len(baseline.body)} bytes)."
                     ),
-                    rationale=entry["rationale"],
+                    rationale=rationale,
                     target=url,
-                    remediation=entry["remediation"],
+                    remediation=remediation,
                     details=details,
                     proof={
                         "type": "http",
@@ -96,7 +132,9 @@ def run(ctx: CheckContext) -> List[Dict[str, Any]]:
                         },
                     },
                 )
-            )
+            except (CVSSError, TypeError, ValueError):
+                continue
+            findings.append(finding)
     return findings
 
 

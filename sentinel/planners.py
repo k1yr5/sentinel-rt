@@ -9,6 +9,7 @@ All decisions, including failures, are logged in the report.
 from __future__ import annotations
 
 import json
+import math
 import os
 import urllib.error
 import urllib.request
@@ -279,6 +280,8 @@ class LLMConfig:
             timeout = float(raw_timeout)
         except ValueError as exc:
             raise PlannerError("SENTINEL_LLM_TIMEOUT must be a number of seconds") from exc
+        if not math.isfinite(timeout):
+            raise PlannerError("SENTINEL_LLM_TIMEOUT must be a finite number of seconds")
         if timeout <= 0:
             raise PlannerError("SENTINEL_LLM_TIMEOUT must be positive")
         return cls(
@@ -314,6 +317,8 @@ class LLMHTTPClient:
     def __init__(self, config: LLMConfig) -> None:
         if config.provider not in DEFAULT_BASE_URLS:
             raise LLMError(f"unsupported provider: {config.provider!r}")
+        if not math.isfinite(float(config.timeout)) or float(config.timeout) <= 0:
+            raise LLMError("LLM timeout must be a finite positive number of seconds")
         self.config = config
 
     def build_request(self, system: str, user: str) -> Tuple[str, Dict[str, str], Dict[str, Any]]:

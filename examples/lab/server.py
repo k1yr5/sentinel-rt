@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import signal
+import socket
 import ssl
 import sys
 import threading
@@ -204,7 +205,17 @@ class LabHandler(BaseHTTPRequestHandler):
 
 class LabHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = True
+    # Windows' SO_REUSEADDR lets a second process bind the same addr:port; do
+    # not reuse addresses there. SO_EXCLUSIVEADDRUSE is applied in server_bind.
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self) -> None:
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try:
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except OSError:
+                pass
+        super().server_bind()
 
 
 def build_server(

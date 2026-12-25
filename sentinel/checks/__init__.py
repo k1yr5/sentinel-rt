@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
+from ..requester import RequestError
+from ..scope import OutOfScopeError
 from . import banner, cors, creds, headers, listing, paths, ports, tls
 from .base import CheckContext, Plugin, endpoint_url, header_value, header_values
 
@@ -47,7 +49,14 @@ def run_checks(ctx: CheckContext) -> Tuple[List[Dict[str, Any]], List[str], List
         if plugin.requires_creds and not ctx.creds:
             skipped.append({"plugin": plugin.id, "reason": "no credentials supplied (--creds)"})
             continue
-        plugin_findings = plugin.run(ctx)
+        try:
+            plugin_findings = plugin.run(ctx)
+        except (OutOfScopeError, RequestError) as exc:
+            # A refused probe path inside one plugin must not abort the whole run;
+            # the requester has already logged the denial with its reason.
+            detail = exc.reason if isinstance(exc, OutOfScopeError) else str(exc)
+            skipped.append({"plugin": plugin.id, "reason": f"refused probe path: {detail}"})
+            continue
         executed.append(plugin.id)
         findings.extend(plugin_findings)
     return findings, executed, skipped

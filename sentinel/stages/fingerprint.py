@@ -7,7 +7,8 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..checks.base import header_value
-from ..requester import Requester, Response
+from ..requester import Requester, RequestError, Response
+from ..scope import OutOfScopeError
 from ..util import build_origin
 
 STAGE = "fingerprint"
@@ -57,7 +58,11 @@ def _attempt(
 ) -> Tuple[Optional[Dict[str, Any]], Optional[str], Optional[Response]]:
     origin = build_origin(scheme, host, port)
     probe_url = origin + (path if path.startswith("/") else "/" + path) if path else origin + "/"
-    response = requester.request("GET", probe_url, purpose=f"fingerprint:{scheme}")
+    try:
+        response = requester.request("GET", probe_url, purpose=f"fingerprint:{scheme}")
+    except (OutOfScopeError, RequestError) as exc:
+        reason = exc.reason if isinstance(exc, OutOfScopeError) else str(exc)
+        return None, f"{scheme}: refused: {reason}", None
     if response.error is not None or response.status is None:
         return None, f"{scheme}: {response.error}", response
     return {"origin": origin, "probe_url": probe_url, "response": response}, None, response

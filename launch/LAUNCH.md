@@ -8,7 +8,7 @@ A copy-paste-ready set of posts for the Dec 2026 launch. Replace `REPO_URL` with
 - 12/12 reproduced on a fresh request; 39 audited network events; 0 refusals
 - 18 artifacts hashed in `manifest.json`; `sentinel verify` passes offline
 - 0 external network calls, 0 runtime dependencies, Python 3.10+ stdlib only
-- 95 passing tests; live lab smoke run in CI
+- 118 passing tests; live lab smoke run in CI
 
 ---
 
@@ -150,7 +150,7 @@ I have been frustrated by how much scanner output is taken on faith. A screensho
 
 **Limitations, stated plainly:** this is a posture scanner, not a pentest. It does not test injection, XSS, SSRF, access control, logic flaws or anything requiring exploitation. Header/banner findings are heuristic and CVSS vectors are per-finding-type judgements documented in `docs/CHECK_REFERENCE.md`; I would genuinely like pushback on the CORS and missing-header scores. Open-port findings prove reachability, not that a service is unauthenticated. `verify` is integrity, not a signature.
 
-**Links:** `REPO_URL` · `docs/METHODOLOGY.md` · `docs/CHECK_REFERENCE.md` · `docs/COMPARISON.md` (honest comparison with ARTEX, Decepticon, nuclei, ZAP baseline, nikto) · 95-test suite (`python -m unittest discover -s tests -v`).
+**Links:** `REPO_URL` · `docs/METHODOLOGY.md` · `docs/CHECK_REFERENCE.md` · `docs/COMPARISON.md` (honest comparison with ARTEX, Decepticon, nuclei, ZAP baseline, nikto) · 118-test suite (`python -m unittest discover -s tests -v`).
 
 Feedback I am looking for: flaws in the scope-enforcement model, missing evidence fields, and arguments about severity calibration. What would make you trust or reject a finding like this?
 
