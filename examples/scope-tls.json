@@ -1,0 +1,13 @@
+{
+  "targets": [
+    "https://127.0.0.1:8443"
+  ],
+  "exclude": [],
+  "ports": [8443],
+  "rate_limit": 25,
+  "max_threads": 4,
+  "timeout": 5,
+  "max_bytes": 131072,
+  "authorized_by": "Sentinel-rt demo operator (local lab only)",
+  "engagement": "Local deliberately-vulnerable TLS lab variant - zero external traffic"
+}

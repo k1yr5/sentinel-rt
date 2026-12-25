@@ -1,0 +1,97 @@
+name: Feature request
+description: Suggest an improvement to sentinel-rt — CLI, scope handling, recon, reporting, evidence, lab, planner, or docs.
+title: "[Feature]: "
+labels:
+  - enhancement
+  - needs-triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea. sentinel-rt is a scope-enforced, evidence-backed, safe assessment agent, so proposals that strengthen those properties (or keep the tool usable with the Python standard library only) are especially welcome.
+
+        - Found a bug? Use the **Bug report** template instead.
+        - Want to add a new check plugin? Use the **Check proposal** template instead — it asks the safety and evidence questions a check needs.
+        - Found a security problem in sentinel-rt itself? Follow [SECURITY.md](../SECURITY.md) — do not open a public issue.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched existing issues and the documentation and did not find this request already covered.
+          required: true
+        - label: I agree to follow this project's Code of Conduct.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What are you trying to do, and what gets in the way today? Concrete examples help more than abstract wishes.
+      placeholder: "When I assess an estate with 20 web origins, the 13 bundled path entries are too narrow, and I cannot point the check at a longer list without editing package data..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should sentinel-rt do? Describe the behavior you expect, not necessarily the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve the problem, existing workarounds, or why they are not enough.
+    validations:
+      required: false
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of sentinel-rt does this mainly touch?
+      options:
+        - CLI and configuration
+        - Scope file and scope enforcement
+        - Recon and fingerprinting
+        - Safe check plugins and wordlist data
+        - Evidence capture, prove stage, and verify
+        - Reporting (Markdown / JSON)
+        - Built-in localhost lab
+        - Planner (rule planner or optional LLM planner)
+        - Extras (wordlists, report template, provider setup)
+        - Documentation and examples
+        - Other / cross-cutting
+    validations:
+      required: true
+  - type: textarea
+    id: usage
+    attributes:
+      label: Example usage or proposed interface
+      description: Optional. Show what the command, scope file snippet, report section, or environment variable would look like.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety, scope, and evidence considerations
+      description: Does this change how requests are authorized, what evidence is captured or verified, whether the tool stays read-only by default, or whether anything leaves the machine (for example LLM prompts)? Describe any new risks and how the design keeps them bounded.
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you be willing to contribute?
+      options:
+        - "Yes — I can open a pull request with tests and docs"
+        - "Yes — I can help with design, testing, or documentation"
+        - "No — I am only suggesting the idea"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, related issues or sibling projects, links to standards, or anything else that helps evaluate the request.
+    validations:
+      required: false

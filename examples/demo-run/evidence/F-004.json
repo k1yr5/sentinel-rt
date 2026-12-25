@@ -1,0 +1,81 @@
+{
+  "schema": "sentinel-rt/evidence/v1",
+  "finding_id": "F-004",
+  "plugin": "missing-headers",
+  "title": "Missing Referrer-Policy header",
+  "target": "http://127.0.0.1:8088/",
+  "proof_type": "http",
+  "request_line": "GET / HTTP/1.1",
+  "request_headers": {
+    "Host": "127.0.0.1:8088",
+    "User-Agent": "sentinel-rt/0.1.0",
+    "Accept": "*/*",
+    "Accept-Encoding": "identity",
+    "Connection": "close"
+  },
+  "request_body": null,
+  "request_body_sha256": null,
+  "response_status": 200,
+  "response_reason": "OK",
+  "response_headers": [
+    {
+      "name": "Server",
+      "value": "SentinelLab/0.9.4"
+    },
+    {
+      "name": "Date",
+      "value": "Fri, 25 Dec 2026 04:21:32 GMT"
+    },
+    {
+      "name": "X-Powered-By",
+      "value": "SentinelLab"
+    },
+    {
+      "name": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "name": "Access-Control-Allow-Credentials",
+      "value": "true"
+    },
+    {
+      "name": "Access-Control-Allow-Methods",
+      "value": "GET, POST, OPTIONS"
+    },
+    {
+      "name": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Authorization"
+    },
+    {
+      "name": "Content-Type",
+      "value": "text/html; charset=utf-8"
+    },
+    {
+      "name": "Content-Length",
+      "value": "553"
+    },
+    {
+      "name": "Connection",
+      "value": "close"
+    }
+  ],
+  "body_sha256": "7169d12cb2fbb898d3e67b2bb1960beec08dd0a5b703c2f06613c005ddd77f2c",
+  "body_bytes": 553,
+  "body_truncated": false,
+  "body_preview": "<!doctype html> <html><head><meta charset=\"utf-8\"><title>Sentinel Lab - Deliberately Vulnerable Demo</title></head> <body> <h1>Sentinel Lab</h1> <p>This loopback-only service is deliberately misconfigured for sentinel-rt demos.</p> <ul> <li><a href=\"/admin\">Admin Console</a></li> <li><a href=\"/uploads/\">Uploads</a></li> <li><a href=\"/server-status\">Server Status</a></li> <li><a href=\"/.git/conf...",
+  "timestamp": "2026-12-25T04:21:32.769Z",
+  "captured_at": "2026-12-25T04:21:32.769Z",
+  "reproduced": true,
+  "verification": {
+    "kind": "header_absent",
+    "passed": true,
+    "detail": "Header 'referrer-policy' is absent from the fresh HTTP 200 response."
+  },
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8088/",
+    "resolved_ip": "127.0.0.1",
+    "elapsed_ms": 1.21,
+    "error": null
+  }
+}

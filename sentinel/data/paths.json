@@ -1,0 +1,119 @@
+[
+  {
+    "path": "/.git/config",
+    "title": "Exposed Git repository configuration",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "indicator": "[core]",
+    "description": "The application exposes /.git/config, the repository configuration file. This file commonly reveals remote URLs, branch configuration and sometimes embedded credentials.",
+    "rationale": "Source control metadata on a public web root allows source reconstruction and can expose secrets in git remote URLs or deployment notes.",
+    "remediation": "Block access to .git/ at the reverse proxy or web server and deploy built artifacts rather than working copies. Rotate any secrets that may have been present in repository metadata."
+  },
+  {
+    "path": "/.git/HEAD",
+    "title": "Exposed Git HEAD reference",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "indicator": "ref:",
+    "description": "The application exposes /.git/HEAD, confirming a publicly readable Git metadata directory.",
+    "rationale": "Git metadata lets an attacker locate object files and reconstruct source code or deleted secrets.",
+    "remediation": "Deny requests to /.git/ and remove repository metadata from the deployed web root."
+  },
+  {
+    "path": "/.env",
+    "title": "Exposed environment configuration file (.env)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "indicator": "APP_ENV=",
+    "description": "A dotenv configuration file is publicly downloadable. Such files typically hold database URLs, API keys and application secrets.",
+    "rationale": "Direct download of environment secrets can lead to database access and third-party account takeover without any exploitation.",
+    "remediation": "Remove .env files from web roots, deny dotfile access at the edge, and rotate all credentials that were stored in the file."
+  },
+  {
+    "path": "/.svn/entries",
+    "title": "Exposed Subversion metadata",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "indicator": "dir",
+    "description": "Subversion working-copy metadata is readable from the web root.",
+    "rationale": "SVN metadata can reveal source paths and support source-code reconstruction.",
+    "remediation": "Block /.svn/ and deploy clean exports rather than working copies."
+  },
+  {
+    "path": "/admin",
+    "title": "Administrative interface publicly reachable",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "indicator": "Admin Console",
+    "description": "An administrative console is reachable without network-level restrictions. The page loads directly instead of redirecting to an authentication gateway.",
+    "rationale": "Exposed admin surfaces increase the attack surface for credential stuffing, default passwords and known application vulnerabilities.",
+    "remediation": "Restrict /admin behind VPN, mTLS or IP allowlisting, enforce strong authentication and monitor login failures."
+  },
+  {
+    "path": "/server-status",
+    "title": "Web server status page exposed",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "indicator": "Apache Server Status",
+    "description": "The server status handler is publicly readable. It can disclose active requests, client addresses, internal URLs and worker state.",
+    "rationale": "Status pages help an attacker map internals and identify active administrative sessions.",
+    "remediation": "Disable mod_status or restrict /server-status to localhost/administrators and require authentication."
+  },
+  {
+    "path": "/actuator/env",
+    "title": "Spring Boot Actuator environment endpoint exposed",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "indicator": "activeProfiles",
+    "description": "A Spring Boot Actuator /env endpoint is reachable and may expose property sources, credentials and configuration secrets.",
+    "rationale": "Actuator environment dumps frequently contain data-source passwords, API keys and internal hostnames.",
+    "remediation": "Expose only required Actuator endpoints, require authentication, and keep env/heapdump/configprops out of production."
+  },
+  {
+    "path": "/debug",
+    "title": "Debug endpoint reachable",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "indicator": "Debug",
+    "description": "A debug page is accessible. Debug views often reveal stack traces, configuration values or interactive diagnostics.",
+    "rationale": "Debug functionality leaks implementation details and occasionally permits state changes.",
+    "remediation": "Disable debug mode in production and require internal authentication for diagnostic endpoints."
+  },
+  {
+    "path": "/phpinfo.php",
+    "title": "PHP information page exposed",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "indicator": "phpinfo()",
+    "description": "A phpinfo() page is publicly accessible, revealing PHP build options, loaded modules, environment variables and filesystem paths.",
+    "rationale": "Detailed runtime information helps an attacker select exploits and locate sensitive files.",
+    "remediation": "Delete phpinfo.php from production and restrict diagnostic scripts to administrators."
+  },
+  {
+    "path": "/swagger-ui.html",
+    "title": "API documentation console exposed",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "indicator": "Swagger UI",
+    "description": "Interactive API documentation is publicly reachable, advertising endpoints, schemas and authentication flows.",
+    "rationale": "API documentation lowers the cost of discovering hidden endpoints and parameter abuse.",
+    "remediation": "Require authentication for API docs in production or disable them when not needed."
+  },
+  {
+    "path": "/api-docs",
+    "title": "API specification exposed",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "indicator": "swagger",
+    "description": "A machine-readable API specification is publicly accessible.",
+    "rationale": "Exposed specifications enumerate every route and data model, simplifying targeted testing.",
+    "remediation": "Protect API specifications with authentication or remove them from production deployments."
+  },
+  {
+    "path": "/backup.zip",
+    "title": "Public backup archive",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "indicator": null,
+    "description": "A backup archive is downloadable from the web root. Backups often contain source code, configuration and database dumps.",
+    "rationale": "Publicly readable backups can hand an attacker full application or customer data without exploitation.",
+    "remediation": "Remove backup archives from web-accessible directories, store backups in access-controlled buckets and rotate any leaked secrets."
+  },
+  {
+    "path": "/config.json",
+    "title": "Public application configuration file",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "indicator": "\"database\"",
+    "description": "An application configuration document is publicly readable.",
+    "rationale": "Configuration files commonly expose connection strings, third-party keys or feature flags.",
+    "remediation": "Move configuration out of the web root, block direct access at the proxy and rotate exposed secrets."
+  }
+]

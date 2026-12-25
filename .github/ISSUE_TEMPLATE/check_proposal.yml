@@ -1,0 +1,149 @@
+name: Check proposal
+description: Propose a new safe, evidence-backed check plugin (or a change to an existing one) for sentinel-rt.
+title: "[Check]: "
+labels:
+  - check-proposal
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a check. sentinel-rt only ships **safe, non-destructive, evidence-backed** checks: every finding must be reproducible with a fresh request and must fit the scope-enforced requester and the `prove` stage.
+
+        Before opening this issue, please read [`docs/CHECK_REFERENCE.md`](../docs/CHECK_REFERENCE.md) and [`docs/METHODOLOGY.md`](../docs/METHODOLOGY.md), and check that the idea is not already covered by one of the existing plugins (`sentinel checks` lists them).
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched existing checks and issues and did not find this proposal already covered.
+          required: true
+        - label: This check is read-only and non-destructive — it does not exploit, write data, brute force credentials, or cause denial of service.
+          required: true
+        - label: I agree to follow this project's Code of Conduct.
+          required: true
+  - type: input
+    id: check-name
+    attributes:
+      label: Check name
+      description: Short human-readable name, as it should appear in `sentinel checks` and the report.
+      placeholder: "Exposed GraphQL introspection"
+    validations:
+      required: true
+  - type: input
+    id: plugin-id
+    attributes:
+      label: Proposed plugin ID
+      description: Lowercase slug used in evidence, audit purposes, and finding metadata.
+      placeholder: "graphql-introspection"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - HTTP security headers
+        - CORS configuration
+        - Exposed paths / files (structured wordlist entries)
+        - Directory listing
+        - Banner and version disclosure
+        - TLS posture
+        - Dangerous or high-signal open ports
+        - Default credentials (only with user-supplied --creds)
+        - Other (describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What it detects and why it matters
+      description: One short paragraph. What weakness does the check confirm, and what is the defensive rationale ("why it matters")?
+      placeholder: "Detects GraphQL endpoints that answer introspection queries without authentication, revealing the full schema..."
+    validations:
+      required: true
+  - type: textarea
+    id: applies-to
+    attributes:
+      label: Applies to
+      description: Which observed assets should run this check (web endpoints, HTTPS endpoints, open ports, TLS listeners)? Does it need a special condition such as supplied credentials or a specific response header?
+    validations:
+      required: true
+  - type: textarea
+    id: requests
+    attributes:
+      label: Exact requests the check sends
+      description: List each method, path, header, and body (if any), how many requests are sent per endpoint, and what responses are expected. If the check needs a baseline request, describe it.
+      placeholder: |
+        - POST <origin>/graphql with Content-Type: application/json and body {"query":"{__typename}"} — 1 request per web endpoint
+        - Read-only introspection query — 1 request, only when the first request returns 200 with a GraphQL JSON shape
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety properties
+      description: Tick every property this check satisfies. A proposal missing any of these cannot be merged.
+      options:
+        - label: "Read-only: uses GET/HEAD, a read-only protocol handshake, or a read-only query that cannot change server state."
+          required: true
+        - label: "Bounded: a small, fixed number of requests per endpoint, with no recursion, fuzzing, or unbounded crawling."
+          required: true
+        - label: "No credential attacks: no password guessing or wordlist spraying; any default-credential probe runs only when the user explicitly supplies --creds."
+          required: true
+        - label: "No scope bypass: all traffic goes through the existing scope-enforced requester and respects rate limits, timeouts, and response-size caps."
+          required: true
+        - label: "No harmful payloads: nothing that writes files, executes commands, uploads content, or could deny service."
+          required: true
+  - type: textarea
+    id: detection
+    attributes:
+      label: Detection logic and false-positive handling
+      description: How does the check decide a finding is real? Which status codes, headers, body indicators, baselines, or length/hash comparisons does it use, and how does it avoid flagging soft-404s, login redirects, or generic app shells?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and proof
+      description: What evidence should the finding capture, and how can the `prove` stage re-request it to confirm the finding is still present? Mention the proof/confirm data you expect (for example the URL, method, headers, and confirm kind).
+    validations:
+      required: true
+  - type: input
+    id: cvss
+    attributes:
+      label: Proposed CVSS v3.1 base vector
+      description: The vector string the finding should carry, with a one-line justification.
+      placeholder: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N (5.3 Medium)"
+    validations:
+      required: true
+  - type: textarea
+    id: remediation
+    attributes:
+      label: Remediation guidance
+      description: Concrete, actionable fix text for the report, ideally with a verification step.
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: How can this be tested safely?
+      description: Describe the lab fixture or behaviour needed in the built-in localhost lab, and the unit tests (mock requester/context) you plan to add. Note any edge cases such as HTTPS-only targets or endpoints behind redirects.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: CWE IDs, OWASP WSTG tests, vendor documentation, or published research that support the check and its scoring.
+    validations:
+      required: false
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to submit a pull request for this check (plugin code, tests, lab fixture if needed, and a `docs/CHECK_REFERENCE.md` entry).
+          required: false
+        - label: I understand the maintainers may adjust the check ID, CVSS vector, wording, or scope of the proposal during review.
+          required: false

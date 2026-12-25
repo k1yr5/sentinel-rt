@@ -1,0 +1,147 @@
+name: Bug report
+description: Report a reproducible defect in sentinel-rt — a crash, a wrong result, or a scope, evidence, or reporting problem.
+title: "[Bug]: "
+labels:
+  - bug
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make sentinel-rt more reliable. Please fill in as much as you can and keep the report focused on one defect.
+
+        **Do not report security vulnerabilities here.** If you found a way to bypass scope enforcement, escape the evidence chain, leak secrets, or otherwise break sentinel-rt's own security guarantees, follow [SECURITY.md](../SECURITY.md) instead of opening a public issue.
+
+        **Only test systems you own or have written authorization to test.** When sharing scope files or outputs, redact API keys, credentials, tokens, client names, and any other sensitive data.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I removed API keys, credentials, tokens, and client data from everything I pasted below.
+          required: true
+        - label: This is not a security vulnerability in sentinel-rt itself, and the target I tested is my own lab or a system I am authorized to test.
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One or two sentences describing what went wrong.
+      placeholder: "Example: `sentinel verify` reports a hash mismatch on a run directory that was never modified."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: sentinel-rt version
+      description: Output of `sentinel --version` (or the commit SHA if you run from a checkout).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      description: Output of `python --version`.
+      placeholder: "3.12.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Ubuntu / Debian
+        - Other Linux
+        - macOS
+        - Other (describe in Additional context)
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running sentinel-rt?
+      options:
+        - Installed package / console script `sentinel`
+        - `python -m sentinel` from the repository root
+        - Editable install or source checkout
+        - Other (describe in Additional context)
+    validations:
+      required: true
+  - type: dropdown
+    id: command
+    attributes:
+      label: Which command is affected?
+      options:
+        - run
+        - scan
+        - up / down (built-in lab)
+        - checks
+        - show
+        - verify
+        - Other / not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: planner
+    attributes:
+      label: Planner in use
+      options:
+        - "rule (default, offline)"
+        - "llm with an OpenAI-compatible endpoint"
+        - "llm with Anthropic"
+        - "llm with Ollama"
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal commands and inputs (a redacted scope file or a short snippet helps a lot).
+      placeholder: |
+        1. Start the lab with `sentinel up`
+        2. Run `sentinel run --scope examples/scope.json --creds admin:admin`
+        3. Run `sentinel verify <run-id>`
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include the exact error message or wrong value.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output, logs, or artifacts
+      description: Paste the terminal output, run summary, or relevant `report.md` / `audit.json` / `planner_decisions` entries. Redact secrets and client data first.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that might help — frequency, whether it reproduces with `--planner rule`, a link to a minimal reproducer, or related issues.
+    validations:
+      required: false
+  - type: checkboxes
+    id: conduct
+    attributes:
+      label: Code of Conduct
+      options:
+        - label: I agree to follow this project's Code of Conduct.
+          required: true

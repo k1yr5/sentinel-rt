@@ -1,0 +1,526 @@
+{
+  "schema": "sentinel-rt/findings/v1",
+  "run_id": "20261225-042132-9d370b",
+  "count": 12,
+  "findings": [
+    {
+      "id": "F-012",
+      "plugin": "default-credentials",
+      "title": "Default credentials accepted for user 'admin'",
+      "severity": "Critical",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "base_score": 9.8,
+        "severity": "Critical"
+      },
+      "description": "The login API at http://127.0.0.1:8088/api/login accepted the supplied default credential pair for username 'admin' (HTTP 200), while an invalid-credential baseline returned HTTP 401. An unauthenticated attacker can obtain an authenticated session by trying well-known default passwords.",
+      "rationale": "Default or weak credentials provide immediate authenticated access and frequently lead to administrative control and data compromise. This check only runs when credentials are supplied on the command line.",
+      "target": "http://127.0.0.1:8088/api/login",
+      "remediation": "Force a password change on first login, remove default accounts, enforce strong password policy and rate limiting, and enable MFA for privileged users.",
+      "details": {
+        "endpoint": "http://127.0.0.1:8088/api/login",
+        "username": "admin",
+        "attempted_status": 200,
+        "baseline_status": 401,
+        "baseline_body_sha256": "8927b360de5499c4fff1844ca6bc10cca6d93aeaa61142ec25760b3aa2c6f1b6",
+        "response_body_sha256": "59756fcdb4a2f7a85bb061eb3230d5fad0a8774d8339971fa76339058762306a"
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "POST",
+        "url": "http://127.0.0.1:8088/api/login",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body_obj": {
+          "username": "admin",
+          "password": "<redacted>"
+        },
+        "confirm": {
+          "kind": "default_cred_success",
+          "baseline_status": 401,
+          "baseline_body_sha256": "8927b360de5499c4fff1844ca6bc10cca6d93aeaa61142ec25760b3aa2c6f1b6"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-012.json",
+        "sha256": "02d5baba8a963bd55affeac001366a8f4ba7faa79c199fce6eae9ee93402f7f4",
+        "bytes": 2315,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:33.093Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.686Z"
+    },
+    {
+      "id": "F-006",
+      "plugin": "exposed-paths",
+      "title": "Exposed Git repository configuration",
+      "severity": "High",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "base_score": 7.5,
+        "severity": "High"
+      },
+      "description": "The application exposes /.git/config, the repository configuration file. This file commonly reveals remote URLs, branch configuration and sometimes embedded credentials. The endpoint answered HTTP 200 with 266 bytes (miss baseline: HTTP 404, 10 bytes).",
+      "rationale": "Source control metadata on a public web root allows source reconstruction and can expose secrets in git remote URLs or deployment notes.",
+      "target": "http://127.0.0.1:8088/.git/config",
+      "remediation": "Block access to .git/ at the reverse proxy or web server and deploy built artifacts rather than working copies. Rotate any secrets that may have been present in repository metadata.",
+      "details": {
+        "path": "/.git/config",
+        "status": 200,
+        "body_length": 266,
+        "body_sha256": "40b4ae054a08fbf9a7e627d3d79b22e92eb0383a0b94d1b23f9ab2151bc27491",
+        "baseline_status": 404,
+        "baseline_length": 10,
+        "length_diff": 256,
+        "indicator_matched": "[core]"
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/.git/config",
+        "headers": {},
+        "confirm": {
+          "kind": "path_accessible",
+          "indicator": "[core]",
+          "baseline_status": 404,
+          "baseline_body_sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6",
+          "baseline_body_length": 10
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-006.json",
+        "sha256": "6862325af1ec665fb871e379c77bee11e1173f2bae0ad7e3b84a031509518c6e",
+        "bytes": 2298,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.849Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.660Z"
+    },
+    {
+      "id": "F-007",
+      "plugin": "exposed-paths",
+      "title": "Administrative interface publicly reachable",
+      "severity": "Medium",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "base_score": 6.5,
+        "severity": "Medium"
+      },
+      "description": "An administrative console is reachable without network-level restrictions. The page loads directly instead of redirecting to an authentication gateway. The endpoint answered HTTP 200 with 295 bytes (miss baseline: HTTP 404, 10 bytes).",
+      "rationale": "Exposed admin surfaces increase the attack surface for credential stuffing, default passwords and known application vulnerabilities.",
+      "target": "http://127.0.0.1:8088/admin",
+      "remediation": "Restrict /admin behind VPN, mTLS or IP allowlisting, enforce strong authentication and monitor login failures.",
+      "details": {
+        "path": "/admin",
+        "status": 200,
+        "body_length": 295,
+        "body_sha256": "58a962666717bc3922c1012aa90c024c8edd98ae588c5ff612f68ec859dd954c",
+        "baseline_status": 404,
+        "baseline_length": 10,
+        "length_diff": 285,
+        "indicator_matched": "Admin Console"
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/admin",
+        "headers": {},
+        "confirm": {
+          "kind": "path_accessible",
+          "indicator": "Admin Console",
+          "baseline_status": 404,
+          "baseline_body_sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6",
+          "baseline_body_length": 10
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-007.json",
+        "sha256": "5e873cd7b123f5d8ef8f4f93844404168c87f32962d04134beec1241535e0bed",
+        "bytes": 2327,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.884Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.669Z"
+    },
+    {
+      "id": "F-001",
+      "plugin": "missing-headers",
+      "title": "Missing Content-Security-Policy header",
+      "severity": "Medium",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "base_score": 6.1,
+        "severity": "Medium"
+      },
+      "description": "The response does not send a Content-Security-Policy header. Without a CSP, the browser has no restriction on script sources, so injected markup is more likely to execute as script. (Response: http://127.0.0.1:8088/, HTTP 200)",
+      "rationale": "CSP is a defence-in-depth control that limits the impact of cross-site scripting, clickjacking and malicious third-party resources.",
+      "target": "http://127.0.0.1:8088/",
+      "remediation": "Send a restrictive Content-Security-Policy, for example \"default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'\". Roll it out in report-only mode first, then enforce it.",
+      "details": {
+        "header": "Content-Security-Policy",
+        "scheme": "http",
+        "observed_status": 200
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/",
+        "headers": {},
+        "confirm": {
+          "kind": "header_absent",
+          "header": "content-security-policy"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-001.json",
+        "sha256": "624d211362e44b1ed1fa6fe63d1d5c76596631fa3517dc7d59aa90039c820d15",
+        "bytes": 2440,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.687Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.657Z"
+    },
+    {
+      "id": "F-011",
+      "plugin": "cors-wildcard-credentials",
+      "title": "CORS wildcard origin allowed together with credentials",
+      "severity": "Medium",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:N/A:N",
+        "base_score": 6.1,
+        "severity": "Medium"
+      },
+      "description": "A request to http://127.0.0.1:8088/ with Origin: https://sentinel-rt.invalid returned Access-Control-Allow-Origin: * and Access-Control-Allow-Credentials: true. The CORS specification forbids this combination and compliant browsers ignore the wildcard for credentialed requests, but non-browser clients, legacy runtimes and permissive proxies may still honour it, and the configuration signals an unsafe cross-origin trust policy.",
+      "rationale": "Wildcard origins with credentials can let arbitrary websites or API clients read authenticated responses from the application if the browser/runtime fails to enforce the specification. It also widens exposure of any authentication tokens stored in cookies.",
+      "target": "http://127.0.0.1:8088/",
+      "remediation": "Never combine Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true. Echo only an explicit allowlist of trusted origins, add Vary: Origin, and omit credentials unless required.",
+      "details": {
+        "origin_sent": "https://sentinel-rt.invalid",
+        "response_status": 200,
+        "access_control_allow_origin": "*",
+        "access_control_allow_credentials": "true"
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/",
+        "headers": {
+          "Origin": "https://sentinel-rt.invalid"
+        },
+        "confirm": {
+          "kind": "cors_wildcard_credentials"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-011.json",
+        "sha256": "e8ef237ee8cef27820bfeb57e4438544b23093dea8d0662dbb759799595e4ef4",
+        "bytes": 2537,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:33.059Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.684Z"
+    },
+    {
+      "id": "F-008",
+      "plugin": "exposed-paths",
+      "title": "Web server status page exposed",
+      "severity": "Medium",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "base_score": 5.3,
+        "severity": "Medium"
+      },
+      "description": "The server status handler is publicly readable. It can disclose active requests, client addresses, internal URLs and worker state. The endpoint answered HTTP 200 with 309 bytes (miss baseline: HTTP 404, 10 bytes).",
+      "rationale": "Status pages help an attacker map internals and identify active administrative sessions.",
+      "target": "http://127.0.0.1:8088/server-status",
+      "remediation": "Disable mod_status or restrict /server-status to localhost/administrators and require authentication.",
+      "details": {
+        "path": "/server-status",
+        "status": 200,
+        "body_length": 309,
+        "body_sha256": "349a0c9de842caa12a37839cf9163cc33514eb929df6a20e2c758001a162220a",
+        "baseline_status": 404,
+        "baseline_length": 10,
+        "length_diff": 299,
+        "indicator_matched": "Apache Server Status"
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/server-status",
+        "headers": {},
+        "confirm": {
+          "kind": "path_accessible",
+          "indicator": "Apache Server Status",
+          "baseline_status": 404,
+          "baseline_body_sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6",
+          "baseline_body_length": 10
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-008.json",
+        "sha256": "b0e84ded7427d590b881f33e2035d53d8c333ef356b2397aec9bf9d37fa3e321",
+        "bytes": 2360,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.928Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.671Z"
+    },
+    {
+      "id": "F-009",
+      "plugin": "directory-listing",
+      "title": "Directory listing enabled at /uploads/",
+      "severity": "Medium",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "base_score": 5.3,
+        "severity": "Medium"
+      },
+      "description": "The directory index at http://127.0.0.1:8088/uploads/ exposes a browsable file list (matched marker: 'index of /uploads/', HTTP 200). Files that were meant to be discovered only by direct link become enumerable.",
+      "rationale": "Directory indexes expose backups, uploads and stale files. Attackers use them to find credentials, customer data and additional attack surface.",
+      "target": "http://127.0.0.1:8088/uploads/",
+      "remediation": "Disable automatic directory indexes (Apache: Options -Indexes; nginx: autoindex off; application servers: disable static directory browsing) and place a default page in each directory.",
+      "details": {
+        "path": "/uploads/",
+        "status": 200,
+        "body_length": 453,
+        "matched_marker": "index of /uploads/"
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/uploads/",
+        "headers": {},
+        "confirm": {
+          "kind": "body_contains",
+          "indicator": "index of /uploads/"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-009.json",
+        "sha256": "f60e71ddf3860f44246839fc7d93c1850d7b2c37c0ef1d21d44d408de4a34cca",
+        "bytes": 2437,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.971Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.679Z"
+    },
+    {
+      "id": "F-010",
+      "plugin": "banner-version-leak",
+      "title": "Server header discloses version SentinelLab/0.9.4",
+      "severity": "Medium",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "base_score": 5.3,
+        "severity": "Medium"
+      },
+      "description": "The response from http://127.0.0.1:8088/ includes the Server header 'SentinelLab/0.9.4', revealing version 0.9.4. Exact version banners let an attacker map the service to known CVEs and default configurations without guessing.",
+      "rationale": "Version disclosure is not exploitable on its own, but it shortens reconnaissance and enables targeted exploit selection against this host.",
+      "target": "http://127.0.0.1:8088/",
+      "remediation": "Suppress or genericise the Server header at the application or reverse proxy (for example nginx server_tokens off, or remove X-Powered-By), and keep the underlying component patched.",
+      "details": {
+        "header": "Server",
+        "header_value": "SentinelLab/0.9.4",
+        "version_token": "0.9.4"
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/",
+        "headers": {},
+        "confirm": {
+          "kind": "header_contains",
+          "header": "server",
+          "token": "0.9.4"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-010.json",
+        "sha256": "63d8c2fedb1736864f8a2c99437e7a19d51a949df075365af818903652b9f877",
+        "bytes": 2452,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:33.017Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.683Z"
+    },
+    {
+      "id": "F-002",
+      "plugin": "missing-headers",
+      "title": "Missing X-Frame-Options header",
+      "severity": "Medium",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+        "base_score": 4.3,
+        "severity": "Medium"
+      },
+      "description": "The response does not send X-Frame-Options (and no frame-ancestors CSP directive was present). The page may be embedded in an attacker-controlled frame. (Response: http://127.0.0.1:8088/, HTTP 200)",
+      "rationale": "Framing enables clickjacking: a victim can be tricked into clicking controls on the real application while believing they are on another page.",
+      "target": "http://127.0.0.1:8088/",
+      "remediation": "Send X-Frame-Options: DENY (or SAMEORIGIN where framing is required). Prefer the CSP frame-ancestors directive for modern browsers and keep X-Frame-Options as a fallback.",
+      "details": {
+        "header": "X-Frame-Options",
+        "scheme": "http",
+        "observed_status": 200
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/",
+        "headers": {},
+        "confirm": {
+          "kind": "header_absent",
+          "header": "x-frame-options"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-002.json",
+        "sha256": "a92486aadc0210a87194a97e8a0913a86a533140e16b6bfcbd6e6784c17581db",
+        "bytes": 2424,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.700Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.657Z"
+    },
+    {
+      "id": "F-003",
+      "plugin": "missing-headers",
+      "title": "Missing X-Content-Type-Options header",
+      "severity": "Low",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N",
+        "base_score": 3.1,
+        "severity": "Low"
+      },
+      "description": "The response does not send X-Content-Type-Options: nosniff. Browsers may MIME-sniff responses away from their declared Content-Type. (Response: http://127.0.0.1:8088/, HTTP 200)",
+      "rationale": "MIME sniffing can turn user-uploaded content, such as images or text, into executable HTML or script in some browser and proxy configurations.",
+      "target": "http://127.0.0.1:8088/",
+      "remediation": "Send X-Content-Type-Options: nosniff on every response and set accurate Content-Type headers.",
+      "details": {
+        "header": "X-Content-Type-Options",
+        "scheme": "http",
+        "observed_status": 200
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/",
+        "headers": {},
+        "confirm": {
+          "kind": "header_absent",
+          "header": "x-content-type-options"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-003.json",
+        "sha256": "6387e76d3a57aadc800ac784ce10706bdc50631e2d049104a51461ba278af923",
+        "bytes": 2438,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.730Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.657Z"
+    },
+    {
+      "id": "F-004",
+      "plugin": "missing-headers",
+      "title": "Missing Referrer-Policy header",
+      "severity": "Low",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+        "base_score": 3.1,
+        "severity": "Low"
+      },
+      "description": "The response does not define a Referrer-Policy. URLs containing tokens or sensitive path segments may leak in the Referer header to third-party sites. (Response: http://127.0.0.1:8088/, HTTP 200)",
+      "rationale": "Referrer leakage discloses internal URLs, query parameters and sometimes session identifiers to external origins and analytics providers.",
+      "target": "http://127.0.0.1:8088/",
+      "remediation": "Send Referrer-Policy: strict-origin-when-cross-origin (or no-referrer where outbound referrers are not needed).",
+      "details": {
+        "header": "Referrer-Policy",
+        "scheme": "http",
+        "observed_status": 200
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/",
+        "headers": {},
+        "confirm": {
+          "kind": "header_absent",
+          "header": "referrer-policy"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-004.json",
+        "sha256": "b7c605c1e2d604bcda6b3a512dcc990f51c705aba7ff720a46a6267d9b2a69fc",
+        "bytes": 2424,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.769Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.657Z"
+    },
+    {
+      "id": "F-005",
+      "plugin": "missing-headers",
+      "title": "Missing Permissions-Policy header",
+      "severity": "Low",
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N",
+        "base_score": 3.1,
+        "severity": "Low"
+      },
+      "description": "The response does not send a Permissions-Policy header, so browser features such as camera, microphone and geolocation are not explicitly restricted for embedded content. (Response: http://127.0.0.1:8088/, HTTP 200)",
+      "rationale": "Without feature restrictions, injected or embedded content can request powerful browser capabilities more easily.",
+      "target": "http://127.0.0.1:8088/",
+      "remediation": "Send Permissions-Policy with explicit feature restrictions, e.g. camera=(), microphone=(), geolocation=().",
+      "details": {
+        "header": "Permissions-Policy",
+        "scheme": "http",
+        "observed_status": 200
+      },
+      "references": [],
+      "proof": {
+        "type": "http",
+        "method": "GET",
+        "url": "http://127.0.0.1:8088/",
+        "headers": {},
+        "confirm": {
+          "kind": "header_absent",
+          "header": "permissions-policy"
+        }
+      },
+      "evidence": {
+        "path": "evidence/F-005.json",
+        "sha256": "78bb656963540ac881610e674c92a8fcc123e0ee2d833106624f14009ef64a67",
+        "bytes": 2430,
+        "reproduced": true,
+        "timestamp": "2026-12-25T04:21:32.806Z",
+        "proof_type": "http"
+      },
+      "discovered_at": "2026-12-25T04:21:32.657Z"
+    }
+  ]
+}

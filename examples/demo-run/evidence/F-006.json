@@ -1,0 +1,81 @@
+{
+  "schema": "sentinel-rt/evidence/v1",
+  "finding_id": "F-006",
+  "plugin": "exposed-paths",
+  "title": "Exposed Git repository configuration",
+  "target": "http://127.0.0.1:8088/.git/config",
+  "proof_type": "http",
+  "request_line": "GET /.git/config HTTP/1.1",
+  "request_headers": {
+    "Host": "127.0.0.1:8088",
+    "User-Agent": "sentinel-rt/0.1.0",
+    "Accept": "*/*",
+    "Accept-Encoding": "identity",
+    "Connection": "close"
+  },
+  "request_body": null,
+  "request_body_sha256": null,
+  "response_status": 200,
+  "response_reason": "OK",
+  "response_headers": [
+    {
+      "name": "Server",
+      "value": "SentinelLab/0.9.4"
+    },
+    {
+      "name": "Date",
+      "value": "Fri, 25 Dec 2026 04:21:32 GMT"
+    },
+    {
+      "name": "X-Powered-By",
+      "value": "SentinelLab"
+    },
+    {
+      "name": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "name": "Access-Control-Allow-Credentials",
+      "value": "true"
+    },
+    {
+      "name": "Access-Control-Allow-Methods",
+      "value": "GET, POST, OPTIONS"
+    },
+    {
+      "name": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Authorization"
+    },
+    {
+      "name": "Content-Type",
+      "value": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "Content-Length",
+      "value": "266"
+    },
+    {
+      "name": "Connection",
+      "value": "close"
+    }
+  ],
+  "body_sha256": "40b4ae054a08fbf9a7e627d3d79b22e92eb0383a0b94d1b23f9ab2151bc27491",
+  "body_bytes": 266,
+  "body_truncated": false,
+  "body_preview": "[core] repositoryformatversion = 0 filemode = true bare = false logallrefupdates = true [remote \"origin\"] url = https://git.internal.example/sentinel/lab.git fetch = +refs/heads/*:refs/remotes/origin/* [branch \"main\"] remote = origin merge = refs/heads/main",
+  "timestamp": "2026-12-25T04:21:32.849Z",
+  "captured_at": "2026-12-25T04:21:32.849Z",
+  "reproduced": true,
+  "verification": {
+    "kind": "path_accessible",
+    "passed": true,
+    "detail": "HTTP 200; indicator '[core]' present in 266 bytes."
+  },
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8088/.git/config",
+    "resolved_ip": "127.0.0.1",
+    "elapsed_ms": 1.52,
+    "error": null
+  }
+}

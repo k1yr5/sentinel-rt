@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-rt"
+version = "0.1.0"
+description = "Autonomous pentest agent with receipts: scope-enforced, evidence-backed security assessment orchestrator."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "sentinel-rt contributors" }]
+keywords = [
+  "security",
+  "pentest",
+  "scanner",
+  "scope",
+  "evidence",
+  "cvss",
+  "self-hosted",
+  "stdlib",
+  "llm-agent",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: System :: Networking :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# Core has zero runtime dependencies (Python standard library only).
+# pytest is optional; the shipped suite uses unittest: python -m unittest discover -s tests -v
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+sentinel = "sentinel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sentinel*", "examples*"]
+
+[tool.setuptools.package-data]
+sentinel = ["data/*.json"]
+"examples.lab" = ["certs/*.pem", "certs/README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

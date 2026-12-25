@@ -1,0 +1,112 @@
+21	ftp	Cleartext file transfer; anonymous logins and weak credentials expose files and drop zones
+22	ssh	Remote shell; password auth, reused keys, and default accounts invite access
+23	telnet	Cleartext remote shell; credentials and sessions travel in the clear
+25	smtp	Mail relay; open relay abuse, user enumeration, and weak auth
+53	dns	Zone transfers, cache poisoning, and internal name disclosure
+69	tftp/udp	Unauthenticated file transfer; network device configs and firmware leak
+79	finger	Legacy user enumeration service
+80	http	Primary web attack surface: admin panels, source leaks, default pages
+81	http-alt	Alternate web listener, often a forgotten admin or proxy interface
+88	kerberos	AS-REP roasting, Kerberoasting, and valid-user enumeration
+110	pop3	Cleartext mail credentials and mailbox access
+111	rpcbind	RPC service inventory; exposes NFS and other RPC endpoints
+123	ntp/udp	Time source spoofing and monlist amplification on old daemons
+135	msrpc	Windows RPC enumeration; DCOM and WMI lateral movement surface
+137	netbios-ns/udp	Windows name service; host, domain, and share enumeration
+139	netbios-ssn	Legacy SMB session service; often paired with 445
+143	imap	Cleartext mail credentials and mailbox access
+161	snmp/udp	Default community strings leak device config, routes, and users
+179	bgp	Exposed peering; route hijacking and session disruption risk
+389	ldap	Directory queries; anonymous binds can expose users and groups
+443	https	Web and API attack surface; TLS misconfigurations and virtual-host leaks
+445	smb	Null sessions, weak signing, share access, and SMB relay targets
+465	smtps	Mail submission over TLS; weak auth and certificate issues
+500	isakmp/udp	VPN fingerprinting; aggressive mode can leak pre-shared key hashes
+514	syslog/udp	Unauthenticated log injection and log disclosure
+515	lpd	Legacy print daemon; print-job capture and spool abuse
+548	afp	Apple filing protocol; weak authentication and share disclosure
+554	rtsp	IP cameras and streaming servers; default credentials, unauthenticated streams
+587	smtp-submission	Mail submission; credential attacks when exposed externally
+623	ipmi/udp	BMC management; cipher-zero auth bypass and default credentials
+631	ipp	CUPS print admin; unauthenticated queue and job manipulation
+636	ldaps	Directory queries over TLS; certificate and anonymous-bind issues
+873	rsync	Unauthenticated module listing and file read or write
+902	vmware-auth	ESXi and vCenter authentication; version leaks and known CVEs
+993	imaps	Mail access over TLS; weak authentication and certificate issues
+995	pop3s	Mail access over TLS; weak authentication and certificate issues
+1080	socks	Open SOCKS proxy; internal pivoting and anonymized access
+1099	rmi	Java RMI registry; deserialization RCE surface
+1194	openvpn/udp	VPN endpoint; fingerprinting and legacy TLS or auth weaknesses
+1433	mssql	Database; weak sa credentials and xp_cmdshell enable OS command execution
+1434	mssql-browser/udp	SQL Server instance and port disclosure
+1521	oracle	TNS listener; SID enumeration and default accounts
+1723	pptp	Legacy VPN; MS-CHAPv2 handshake cracking
+1883	mqtt	Often unauthenticated IoT broker; subscribe to and publish on any topic
+1900	upnp/udp	SSDP discovery; device fingerprinting and reflection amplification
+2049	nfs	Exported shares; no_root_squash and world-readable mounts
+2181	zookeeper	Unauthenticated four-letter commands expose cluster metadata
+2375	docker	Unauthenticated Docker API is effectively host root
+2376	docker-tls	Docker API over TLS; weak or misissued client certificates
+2379	etcd-client	Unauthenticated etcd exposes cluster state and secrets
+2380	etcd-peer	etcd peer traffic; cluster membership and data exposure
+3000	http-dev	Grafana, Gitea, Node and React dev servers, ad-hoc dashboards
+3128	squid	Open forward proxy; pivoting and internal service access
+3268	globalcatalog	Active Directory global catalog; anonymous and authenticated enumeration
+3269	globalcatalog-tls	Global catalog over TLS; certificate and enumeration issues
+3306	mysql	Database; weak credentials, file read via LOAD_FILE, UDF escalation
+3389	rdp	Remote Desktop; weak credentials, legacy protocol flaws, host info leak
+3690	svn	Subversion server; anonymous checkout and repository history exposure
+4243	docker-legacy	Legacy unauthenticated Docker API; effectively host root
+4369	epmd	Erlang port mapper; exposes RabbitMQ, CouchDB, and other nodes
+4505	salt-publish	SaltStack publish bus; unauthenticated commands mean remote code execution
+4506	salt-return	SaltStack return bus; job results and minion data exposure
+5000	http-alt	Docker registry, Flask, Jenkins alternate, UPnP, and dev servers
+5353	mdns/udp	Internal service discovery; host and service inventory leak
+5357	wsd	Web Services on Devices; Windows device discovery and HTTP.sys surface
+5432	postgresql	Database; trust auth, weak credentials, COPY PROGRAM escalation
+5555	adb	Android Debug Bridge; exposed device allows shell and app data access
+5601	kibana	Analytics dashboard; unauthenticated data access and older RCE flaws
+5672	amqp	Message broker; default guest credentials and management access
+5900	vnc	Remote desktop; frequently unauthenticated or weakly passworded
+5984	couchdb	Admin party misconfiguration exposes all databases and config
+5985	winrm	Windows Remote Management; credential reuse and remote shell
+5986	winrm-tls	WinRM over TLS; certificate validation and credential reuse
+6000	x11	Unauthenticated X server; screen capture and keystroke injection
+6379	redis	Unauthenticated Redis enables data access and often RCE
+6443	kubernetes-api	Anonymous auth or weak tokens allow cluster and secret access
+7001	weblogic	Java deserialization RCE surface and admin console exposure
+7077	spark-master	Unauthenticated Spark master accepts job submissions (RCE)
+8000	http-alt	Dev servers, Django, API gateways, and alternate admin interfaces
+8008	http-alt	Alternate web apps, Tomcat instances, and admin interfaces
+8009	ajp	Tomcat AJP connector; Ghostcat file read and inclusion (CVE-2020-1938)
+8080	http-proxy	Tomcat, Jenkins, proxies, and admin apps on an alternate port
+8081	http-alt	Nexus Repository and alternate admin or proxy listeners
+8086	influxdb	Unauthenticated InfluxDB HTTP API exposes metrics and data
+8161	activemq	ActiveMQ web console; default admin credentials
+8180	http-alt	Tomcat manager and JBoss consoles on alternate ports
+8200	vault	HashiCorp Vault; unauthenticated or misconfigured secret access
+8443	https-alt	Admin UIs, Tomcat TLS, and network device management
+8500	consul	Unauthenticated Consul API exposes services, KV, and script checks
+8529	arangodb	Unauthenticated ArangoDB HTTP API grants full database access
+8888	http-alt	Jupyter Notebook; unauthenticated notebooks allow code execution
+8983	solr	Solr admin; unauthenticated config access and known RCE chains
+9000	http-alt	Portainer, SonarQube, PHP-FPM, and other mixed services
+9001	supervisord	Supervisor or Portainer; default credentials or unauthenticated XML-RPC
+9042	cassandra	Database; default cassandra credentials and unrestricted queries
+9090	prometheus	Unauthenticated metrics, target lists, and admin lifecycle API
+9092	kafka	Unauthenticated broker; topic read and write
+9100	printer-jetdirect	Raw printing; PJL file system access and print capture
+9200	elasticsearch	Unauthenticated search API; data read and script-based RCE
+9300	elasticsearch-transport	Cluster transport port; node-to-node protocol exposure
+9418	git	Git daemon; anonymous clone of exposed repositories
+10000	webmin	Webmin admin; default credentials and historical RCEs
+10250	kubelet	Unauthenticated kubelet API allows pod exec and secret access
+10255	kubelet-readonly	Read-only kubelet endpoint leaks pods and metrics
+11211	memcached	Unauthenticated cache read and write; session and data disclosure
+15672	rabbitmq-management	RabbitMQ console; default guest credentials
+27017	mongodb	Unauthenticated MongoDB grants full database access
+27018	mongodb-shard	Shard member; often shares weak or missing authentication
+28017	mongodb-http	Legacy MongoDB status web interface
+50000	jenkins-agent	Jenkins JNLP agent port; deserialization and agent attack surface
+50070	hadoop-namenode	HDFS NameNode UI; unauthenticated file system browsing
+61616	activemq-openwire	ActiveMQ broker; deserialization RCE chains (CVE-2023-46604)

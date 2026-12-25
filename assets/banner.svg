@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="bannerTitle bannerDesc">
+  <title id="bannerTitle">sentinel-rt — Autonomous pentest agent with receipts.</title>
+  <desc id="bannerDesc">Dark banner with a radar scanning for contacts on the left, the sentinel-rt wordmark and tagline in the middle, and a verified pentest receipt pinned on the right.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C131E"/>
+      <stop offset="0.55" stop-color="#080C13"/>
+      <stop offset="1" stop-color="#0B0F16"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="0.12" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#FF6A2B" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#FF6A2B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmRight" cx="0.86" cy="0.5" r="0.4">
+      <stop offset="0" stop-color="#FF4B2E" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FF4B2E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFB03A"/>
+      <stop offset="0.5" stop-color="#FF5A2A"/>
+      <stop offset="1" stop-color="#E62E2E" stop-opacity="0.2"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#FF8A4C" fill-opacity="0.13"/>
+    </pattern>
+    <linearGradient id="markBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#131C2A"/>
+      <stop offset="1" stop-color="#070B11"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="366.9" y1="193.7" x2="274.6" y2="92.9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFB03A" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#FF5A2A" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#FF3B30" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF6EE"/>
+      <stop offset="1" stop-color="#EDE4D5"/>
+    </linearGradient>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="cardShadow" x="-30%" y="-25%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <path id="receiptShape" d="M300 256 a10 10 0 0 1 10 -10 h122 a10 10 0 0 1 10 10 V428 l-14.2 12 l-14.2 -12 l-14.2 12 l-14.2 -12 l-14.2 12 l-14.2 -12 l-14.2 12 l-14.2 -12 l-14.2 12 l-14.2 -12 Z"/>
+    <clipPath id="receiptClip">
+      <use href="#receiptShape"/>
+    </clipPath>
+
+    <!-- Brand mark: radar + receipt (512 unit master) -->
+    <g id="mark">
+      <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#markBg)"/>
+      <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#FF7A3C" stroke-opacity="0.32" stroke-width="6"/>
+      <g fill="none" stroke="#FF8A4C">
+        <circle cx="224" cy="232" r="148" stroke-opacity="0.55" stroke-width="6"/>
+        <circle cx="224" cy="232" r="100" stroke-opacity="0.32" stroke-width="4"/>
+        <circle cx="224" cy="232" r="52" stroke-opacity="0.24" stroke-width="4"/>
+        <path d="M224 84 V380 M76 232 H372" stroke-opacity="0.22" stroke-width="3"/>
+      </g>
+      <g stroke="#FF8A4C" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round">
+        <path d="M224 80 v14 M224 370 v14 M72 232 h14 M362 232 h14"/>
+      </g>
+      <path d="M224 232 L274.6 92.9 A148 148 0 0 1 366.9 193.7 Z" fill="url(#sweep)"/>
+      <path d="M224 232 L366.9 193.7" stroke="#FFC15A" stroke-width="7" stroke-linecap="round" filter="url(#softGlow)"/>
+      <circle cx="224" cy="232" r="11" fill="#FF7A3C"/>
+      <g filter="url(#softGlow)">
+        <circle cx="300" cy="141" r="11" fill="#FFD166"/>
+        <circle cx="160" cy="292" r="8" fill="#FF5A3C"/>
+      </g>
+      <circle cx="300" cy="141" r="24" fill="none" stroke="#FFD166" stroke-opacity="0.55" stroke-width="4"/>
+      <circle cx="160" cy="292" r="19" fill="none" stroke="#FF5A3C" stroke-opacity="0.45" stroke-width="3"/>
+      <g transform="rotate(-7 371 340)" filter="url(#cardShadow)">
+        <use href="#receiptShape" fill="url(#paper)"/>
+        <g clip-path="url(#receiptClip)">
+          <rect x="300" y="246" width="142" height="38" fill="#FF5A2C"/>
+          <rect x="300" y="246" width="142" height="22" fill="#FF7A3C"/>
+          <path d="M316 300 H426 M316 334 H426 M316 372 H426" stroke="#CFC3B0" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+        </g>
+        <text x="371" y="273" text-anchor="middle" font-family="'Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace" font-size="17" font-weight="700" letter-spacing="3" fill="#1A1008">RECEIPT</text>
+        <text x="318" y="322" font-family="'Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace" font-size="17" font-weight="700" fill="#1E2630">scope ok</text>
+        <text x="318" y="356" font-family="'Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace" font-size="15" fill="#465262">sha256: 9f2c</text>
+        <text x="316" y="396" font-family="'Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace" font-size="13.5" font-weight="700" letter-spacing="0.5" fill="#D63327">VERIFIED</text>
+        <circle cx="411" cy="389" r="23" fill="#E63A2E"/>
+        <path d="M399.5 389 l7.5 8.5 l15 -18" fill="none" stroke="#FFF6EC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Backdrop -->
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <rect width="1280" height="320" fill="url(#dots)"/>
+  <rect width="1280" height="320" fill="url(#warm)"/>
+  <rect width="1280" height="320" fill="url(#warmRight)"/>
+  <g fill="none" stroke="#FF7A3C" stroke-opacity="0.08" stroke-width="2">
+    <circle cx="1100" cy="160" r="210"/>
+    <circle cx="1100" cy="160" r="300"/>
+    <circle cx="1100" cy="160" r="400"/>
+  </g>
+  <rect x="0" y="316" width="1280" height="4" fill="url(#accentLine)"/>
+
+  <!-- Brand mark -->
+  <use href="#mark" transform="translate(44 38) scale(0.476)"/>
+
+  <!-- Wordmark + tagline -->
+  <g font-family="'Cascadia Code','JetBrains Mono','Consolas','SFMono-Regular',Menlo,monospace">
+    <text x="324" y="90" font-size="16" font-weight="600" letter-spacing="4.5" fill="#FF9A6B">SCOPE &#183; PROOF &#183; REPORT</text>
+    <text x="320" y="176" font-size="88" font-weight="700" letter-spacing="-2" fill="#F7F9FC">sentinel<tspan fill="#FF6A3D">-rt</tspan></text>
+    <text x="324" y="219" font-size="27" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" fill="#C9D3E0">Autonomous pentest agent with receipts.</text>
+  </g>
+  <g font-family="'Cascadia Code','JetBrains Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="15" font-weight="600" fill="#FFC2A3" text-anchor="middle">
+    <rect x="322" y="246" width="166" height="34" rx="17" fill="#FF6A3D" fill-opacity="0.10" stroke="#FF7A3C" stroke-opacity="0.45"/>
+    <text x="405" y="268">scope enforced</text>
+    <rect x="500" y="246" width="152" height="34" rx="17" fill="#FF6A3D" fill-opacity="0.10" stroke="#FF7A3C" stroke-opacity="0.45"/>
+    <text x="576" y="268">SHA-256 proof</text>
+    <rect x="664" y="246" width="142" height="34" rx="17" fill="#FF6A3D" fill-opacity="0.10" stroke="#FF7A3C" stroke-opacity="0.45"/>
+    <text x="735" y="268">CVSS reports</text>
+    <rect x="818" y="246" width="130" height="34" rx="17" fill="#FF6A3D" fill-opacity="0.10" stroke="#FF7A3C" stroke-opacity="0.45"/>
+    <text x="883" y="268">stdlib only</text>
+  </g>
+
+  <!-- Tilted receipt card -->
+  <g transform="translate(1008 26) rotate(4 110 132)" filter="url(#cardShadow)" font-family="'Cascadia Code','JetBrains Mono','Consolas','SFMono-Regular',Menlo,monospace">
+    <path id="cardShape" d="M0 14 A14 14 0 0 1 14 0 H206 A14 14 0 0 1 220 14 V238 l-22 14 l-22 -14 l-22 14 l-22 -14 l-22 14 l-22 -14 l-22 14 l-22 -14 l-22 14 Z" fill="url(#paper)"/>
+    <clipPath id="cardClip">
+      <use href="#cardShape"/>
+    </clipPath>
+    <g clip-path="url(#cardClip)">
+      <rect x="0" y="0" width="220" height="56" fill="#FF5A2C"/>
+      <rect x="0" y="0" width="220" height="28" fill="#FF7A3C"/>
+    </g>
+    <text x="110" y="37" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="2.5" fill="#1A1008">PENTEST RECEIPT</text>
+    <text x="16" y="86" font-size="13" font-weight="700" fill="#1E2630">scope  localhost:8080</text>
+    <text x="16" y="105" font-size="12.5" fill="#4A5666">7 checks &#183; 3 findings</text>
+    <path d="M16 120 H204 M16 200 H204" stroke="#C9BCA8" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <text x="16" y="143" font-size="14" font-weight="700" fill="#1E2630">missing-headers</text>
+    <text x="204" y="143" text-anchor="end" font-size="12.5" font-weight="700" fill="#B45309">MED</text>
+    <text x="16" y="164" font-size="14" font-weight="700" fill="#1E2630">dir-listing</text>
+    <text x="204" y="164" text-anchor="end" font-size="12.5" font-weight="700" fill="#B45309">MED</text>
+    <text x="16" y="185" font-size="14" font-weight="700" fill="#1E2630">tls-weak-proto</text>
+    <text x="204" y="185" text-anchor="end" font-size="12.5" font-weight="700" fill="#C22B22">HIGH</text>
+    <text x="16" y="222" font-size="12.5" font-weight="700" fill="#C22B22">cvss 7.5</text>
+    <text x="16" y="238" font-size="11.5" fill="#54606F">sha256:9f2c</text>
+    <g transform="translate(187 229) rotate(-10)">
+      <circle r="31" fill="#E63A2E"/>
+      <circle r="25" fill="none" stroke="#FFF3E6" stroke-opacity="0.75" stroke-width="2"/>
+      <path d="M-13 1 l9 10 l18 -21" fill="none" stroke="#FFF6EC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

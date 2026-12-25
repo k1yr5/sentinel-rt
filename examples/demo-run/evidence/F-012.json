@@ -1,0 +1,86 @@
+{
+  "schema": "sentinel-rt/evidence/v1",
+  "finding_id": "F-012",
+  "plugin": "default-credentials",
+  "title": "Default credentials accepted for user 'admin'",
+  "target": "http://127.0.0.1:8088/api/login",
+  "proof_type": "http",
+  "request_line": "POST /api/login HTTP/1.1",
+  "request_headers": {
+    "Host": "127.0.0.1:8088",
+    "User-Agent": "sentinel-rt/0.1.0",
+    "Accept": "application/json",
+    "Accept-Encoding": "identity",
+    "Connection": "close",
+    "Content-Type": "application/json",
+    "Content-Length": "39"
+  },
+  "request_body": {
+    "username": "admin",
+    "password": "<redacted>"
+  },
+  "request_body_sha256": "cef3ee075e0dd9b36a91ec026927971c3b9d9738669366476d8cb7fe0595cc22",
+  "response_status": 200,
+  "response_reason": "OK",
+  "response_headers": [
+    {
+      "name": "Server",
+      "value": "SentinelLab/0.9.4"
+    },
+    {
+      "name": "Date",
+      "value": "Fri, 25 Dec 2026 04:21:33 GMT"
+    },
+    {
+      "name": "X-Powered-By",
+      "value": "SentinelLab"
+    },
+    {
+      "name": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "name": "Access-Control-Allow-Credentials",
+      "value": "true"
+    },
+    {
+      "name": "Access-Control-Allow-Methods",
+      "value": "GET, POST, OPTIONS"
+    },
+    {
+      "name": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Authorization"
+    },
+    {
+      "name": "Content-Type",
+      "value": "application/json"
+    },
+    {
+      "name": "Content-Length",
+      "value": "62"
+    },
+    {
+      "name": "Connection",
+      "value": "close"
+    }
+  ],
+  "body_sha256": "59756fcdb4a2f7a85bb061eb3230d5fad0a8774d8339971fa76339058762306a",
+  "body_bytes": 62,
+  "body_truncated": false,
+  "body_preview": "{\"authenticated\":true,\"role\":\"admin\",\"token\":\"lab-demo-token\"}",
+  "timestamp": "2026-12-25T04:21:33.093Z",
+  "captured_at": "2026-12-25T04:21:33.093Z",
+  "reproduced": true,
+  "verification": {
+    "kind": "default_cred_success",
+    "passed": true,
+    "detail": "Default credentials still accepted with HTTP 200."
+  },
+  "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8088/api/login",
+    "resolved_ip": "127.0.0.1",
+    "elapsed_ms": 1.6,
+    "error": null
+  }
+}

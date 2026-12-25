@@ -1,0 +1,178 @@
+{
+  "schema": "sentinel-rt/run/v1",
+  "run_id": "20261225-042132-9d370b",
+  "tool": {
+    "name": "sentinel-rt",
+    "version": "0.1.0"
+  },
+  "status": "completed",
+  "created_at": "2026-12-25T04:21:32.383Z",
+  "finished_at": "2026-12-25T04:21:33.105Z",
+  "planner": "rule",
+  "scope_file": "examples/scope.json",
+  "scope": {
+    "source": "examples/scope.json",
+    "targets": [
+      "http://127.0.0.1:8088"
+    ],
+    "exclude": [],
+    "ports": [
+      8088
+    ],
+    "rate_limit": 25.0,
+    "max_threads": 4,
+    "timeout": 5.0,
+    "max_bytes": 131072,
+    "max_hosts": 256,
+    "authorized_by": "Sentinel-rt demo operator (local lab only)",
+    "engagement": "Local deliberately-vulnerable lab - zero external traffic"
+  },
+  "stages_done": [
+    "recon",
+    "fingerprint",
+    "checks",
+    "prove",
+    "report"
+  ],
+  "stage_summaries": {
+    "recon": {
+      "targets_in_scope": 1,
+      "hosts_expanded": 1,
+      "hosts_resolved": 1,
+      "open_ports": 1,
+      "open_endpoints": [
+        "127.0.0.1:8088"
+      ],
+      "refused": 0,
+      "max_threads": 4
+    },
+    "fingerprint": {
+      "web_endpoints": 1,
+      "https_endpoints": 0,
+      "technologies": [
+        "Server: SentinelLab/0.9.4",
+        "X-Powered-By: SentinelLab"
+      ],
+      "non_http_open_ports": 0
+    },
+    "checks": {
+      "plugins_executed": [
+        "missing-headers",
+        "exposed-paths",
+        "directory-listing",
+        "banner-version-leak",
+        "cors-wildcard-credentials",
+        "tls-posture",
+        "default-credentials",
+        "exposed-dangerous-ports"
+      ],
+      "plugins_skipped": [],
+      "findings": 12
+    },
+    "prove": {
+      "requested": 12,
+      "reproduced": 12,
+      "failed": 0
+    },
+    "report": {
+      "findings": 12,
+      "evidence_files": 12,
+      "artifacts_hashed": 18
+    }
+  },
+  "stage_timings_ms": {
+    "recon": 273.21,
+    "fingerprint": 1.63,
+    "checks": 28.61,
+    "prove": 419.52,
+    "report": 0.02
+  },
+  "planner_decisions": [
+    {
+      "step": 1,
+      "planner": "rule",
+      "source": "rule",
+      "stage": "recon",
+      "target": null,
+      "reason": "Start with scoped DNS resolution and TCP connect discovery to establish the attack surface.",
+      "error": null,
+      "raw_response": null,
+      "attempts": []
+    },
+    {
+      "step": 2,
+      "planner": "rule",
+      "source": "rule",
+      "stage": "fingerprint",
+      "target": null,
+      "reason": "1 open port(s) found; fingerprint HTTP headers, titles, technology and TLS before running checks.",
+      "error": null,
+      "raw_response": null,
+      "attempts": []
+    },
+    {
+      "step": 3,
+      "planner": "rule",
+      "source": "rule",
+      "stage": "checks",
+      "target": null,
+      "reason": "Fingerprinted 1 web endpoint(s) and 1 open port(s); run the plugin registry and dangerous-port mapping.",
+      "error": null,
+      "raw_response": null,
+      "attempts": []
+    },
+    {
+      "step": 4,
+      "planner": "rule",
+      "source": "rule",
+      "stage": "prove",
+      "target": null,
+      "reason": "12 finding(s) produced; re-request each finding and capture fresh evidence before reporting.",
+      "error": null,
+      "raw_response": null,
+      "attempts": []
+    },
+    {
+      "step": 5,
+      "planner": "rule",
+      "source": "rule",
+      "stage": "report",
+      "target": null,
+      "reason": "All 12 finding(s) have fresh evidence; write the report and SHA-256 manifest.",
+      "error": null,
+      "raw_response": null,
+      "attempts": []
+    }
+  ],
+  "checks": {
+    "executed": [
+      "missing-headers",
+      "exposed-paths",
+      "directory-listing",
+      "banner-version-leak",
+      "cors-wildcard-credentials",
+      "tls-posture",
+      "default-credentials",
+      "exposed-dangerous-ports"
+    ],
+    "skipped": [],
+    "finding_count": 12,
+    "plugins_registered": 8,
+    "completed_at": "2026-12-25T04:21:32.686Z"
+  },
+  "finding_ids": [
+    "F-001",
+    "F-002",
+    "F-003",
+    "F-004",
+    "F-005",
+    "F-006",
+    "F-007",
+    "F-008",
+    "F-009",
+    "F-010",
+    "F-011",
+    "F-012"
+  ],
+  "manifest": "manifest.json"
+}

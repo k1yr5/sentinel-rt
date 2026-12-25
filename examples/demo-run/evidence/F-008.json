@@ -1,0 +1,81 @@
+{
+  "schema": "sentinel-rt/evidence/v1",
+  "finding_id": "F-008",
+  "plugin": "exposed-paths",
+  "title": "Web server status page exposed",
+  "target": "http://127.0.0.1:8088/server-status",
+  "proof_type": "http",
+  "request_line": "GET /server-status HTTP/1.1",
+  "request_headers": {
+    "Host": "127.0.0.1:8088",
+    "User-Agent": "sentinel-rt/0.1.0",
+    "Accept": "*/*",
+    "Accept-Encoding": "identity",
+    "Connection": "close"
+  },
+  "request_body": null,
+  "request_body_sha256": null,
+  "response_status": 200,
+  "response_reason": "OK",
+  "response_headers": [
+    {
+      "name": "Server",
+      "value": "SentinelLab/0.9.4"
+    },
+    {
+      "name": "Date",
+      "value": "Fri, 25 Dec 2026 04:21:32 GMT"
+    },
+    {
+      "name": "X-Powered-By",
+      "value": "SentinelLab"
+    },
+    {
+      "name": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "name": "Access-Control-Allow-Credentials",
+      "value": "true"
+    },
+    {
+      "name": "Access-Control-Allow-Methods",
+      "value": "GET, POST, OPTIONS"
+    },
+    {
+      "name": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Authorization"
+    },
+    {
+      "name": "Content-Type",
+      "value": "text/html; charset=utf-8"
+    },
+    {
+      "name": "Content-Length",
+      "value": "309"
+    },
+    {
+      "name": "Connection",
+      "value": "close"
+    }
+  ],
+  "body_sha256": "349a0c9de842caa12a37839cf9163cc33514eb929df6a20e2c758001a162220a",
+  "body_bytes": 309,
+  "body_truncated": false,
+  "body_preview": "<!doctype html> <html><head><meta charset=\"utf-8\"><title>Apache Server Status</title></head> <body> <h1>Apache Server Status</h1> <p>Server Version: SentinelLab/0.9.4</p> <p>Current Time: lab-clock &nbsp; Total Accesses: 1337 &nbsp; Busy Workers: 3</p> <pre>127.0.0.1 GET /admin HTTP/1.1</pre> </body></html>",
+  "timestamp": "2026-12-25T04:21:32.928Z",
+  "captured_at": "2026-12-25T04:21:32.928Z",
+  "reproduced": true,
+  "verification": {
+    "kind": "path_accessible",
+    "passed": true,
+    "detail": "HTTP 200; indicator 'Apache Server Status' present in 309 bytes."
+  },
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8088/server-status",
+    "resolved_ip": "127.0.0.1",
+    "elapsed_ms": 1.12,
+    "error": null
+  }
+}

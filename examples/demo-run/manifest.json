@@ -1,0 +1,198 @@
+{
+  "schema": "sentinel-rt/manifest/v1",
+  "run_id": "20261225-042132-9d370b",
+  "generated_at": "2026-12-25T04:21:33.227Z",
+  "algorithm": "sha256",
+  "hash_scope": "all files in the run directory except manifest.json",
+  "findings_count": 12,
+  "evidence": [
+    {
+      "id": "F-012",
+      "path": "evidence/F-012.json",
+      "sha256": "02d5baba8a963bd55affeac001366a8f4ba7faa79c199fce6eae9ee93402f7f4",
+      "reproduced": true,
+      "plugin": "default-credentials",
+      "title": "Default credentials accepted for user 'admin'"
+    },
+    {
+      "id": "F-006",
+      "path": "evidence/F-006.json",
+      "sha256": "6862325af1ec665fb871e379c77bee11e1173f2bae0ad7e3b84a031509518c6e",
+      "reproduced": true,
+      "plugin": "exposed-paths",
+      "title": "Exposed Git repository configuration"
+    },
+    {
+      "id": "F-007",
+      "path": "evidence/F-007.json",
+      "sha256": "5e873cd7b123f5d8ef8f4f93844404168c87f32962d04134beec1241535e0bed",
+      "reproduced": true,
+      "plugin": "exposed-paths",
+      "title": "Administrative interface publicly reachable"
+    },
+    {
+      "id": "F-001",
+      "path": "evidence/F-001.json",
+      "sha256": "624d211362e44b1ed1fa6fe63d1d5c76596631fa3517dc7d59aa90039c820d15",
+      "reproduced": true,
+      "plugin": "missing-headers",
+      "title": "Missing Content-Security-Policy header"
+    },
+    {
+      "id": "F-011",
+      "path": "evidence/F-011.json",
+      "sha256": "e8ef237ee8cef27820bfeb57e4438544b23093dea8d0662dbb759799595e4ef4",
+      "reproduced": true,
+      "plugin": "cors-wildcard-credentials",
+      "title": "CORS wildcard origin allowed together with credentials"
+    },
+    {
+      "id": "F-008",
+      "path": "evidence/F-008.json",
+      "sha256": "b0e84ded7427d590b881f33e2035d53d8c333ef356b2397aec9bf9d37fa3e321",
+      "reproduced": true,
+      "plugin": "exposed-paths",
+      "title": "Web server status page exposed"
+    },
+    {
+      "id": "F-009",
+      "path": "evidence/F-009.json",
+      "sha256": "f60e71ddf3860f44246839fc7d93c1850d7b2c37c0ef1d21d44d408de4a34cca",
+      "reproduced": true,
+      "plugin": "directory-listing",
+      "title": "Directory listing enabled at /uploads/"
+    },
+    {
+      "id": "F-010",
+      "path": "evidence/F-010.json",
+      "sha256": "63d8c2fedb1736864f8a2c99437e7a19d51a949df075365af818903652b9f877",
+      "reproduced": true,
+      "plugin": "banner-version-leak",
+      "title": "Server header discloses version SentinelLab/0.9.4"
+    },
+    {
+      "id": "F-002",
+      "path": "evidence/F-002.json",
+      "sha256": "a92486aadc0210a87194a97e8a0913a86a533140e16b6bfcbd6e6784c17581db",
+      "reproduced": true,
+      "plugin": "missing-headers",
+      "title": "Missing X-Frame-Options header"
+    },
+    {
+      "id": "F-003",
+      "path": "evidence/F-003.json",
+      "sha256": "6387e76d3a57aadc800ac784ce10706bdc50631e2d049104a51461ba278af923",
+      "reproduced": true,
+      "plugin": "missing-headers",
+      "title": "Missing X-Content-Type-Options header"
+    },
+    {
+      "id": "F-004",
+      "path": "evidence/F-004.json",
+      "sha256": "b7c605c1e2d604bcda6b3a512dcc990f51c705aba7ff720a46a6267d9b2a69fc",
+      "reproduced": true,
+      "plugin": "missing-headers",
+      "title": "Missing Referrer-Policy header"
+    },
+    {
+      "id": "F-005",
+      "path": "evidence/F-005.json",
+      "sha256": "78bb656963540ac881610e674c92a8fcc123e0ee2d833106624f14009ef64a67",
+      "reproduced": true,
+      "plugin": "missing-headers",
+      "title": "Missing Permissions-Policy header"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "audit.json",
+      "sha256": "de583296d7e8db63d09031c53d89593ad319b23800f4ced4a29b53351497b308",
+      "bytes": 19894
+    },
+    {
+      "path": "audit.jsonl",
+      "sha256": "67ba417822fb9221c26b46fb1f81432e9682f594e41a534cd0c5bd729c5fa7f8",
+      "bytes": 14730
+    },
+    {
+      "path": "evidence/F-001.json",
+      "sha256": "624d211362e44b1ed1fa6fe63d1d5c76596631fa3517dc7d59aa90039c820d15",
+      "bytes": 2440
+    },
+    {
+      "path": "evidence/F-002.json",
+      "sha256": "a92486aadc0210a87194a97e8a0913a86a533140e16b6bfcbd6e6784c17581db",
+      "bytes": 2424
+    },
+    {
+      "path": "evidence/F-003.json",
+      "sha256": "6387e76d3a57aadc800ac784ce10706bdc50631e2d049104a51461ba278af923",
+      "bytes": 2438
+    },
+    {
+      "path": "evidence/F-004.json",
+      "sha256": "b7c605c1e2d604bcda6b3a512dcc990f51c705aba7ff720a46a6267d9b2a69fc",
+      "bytes": 2424
+    },
+    {
+      "path": "evidence/F-005.json",
+      "sha256": "78bb656963540ac881610e674c92a8fcc123e0ee2d833106624f14009ef64a67",
+      "bytes": 2430
+    },
+    {
+      "path": "evidence/F-006.json",
+      "sha256": "6862325af1ec665fb871e379c77bee11e1173f2bae0ad7e3b84a031509518c6e",
+      "bytes": 2298
+    },
+    {
+      "path": "evidence/F-007.json",
+      "sha256": "5e873cd7b123f5d8ef8f4f93844404168c87f32962d04134beec1241535e0bed",
+      "bytes": 2327
+    },
+    {
+      "path": "evidence/F-008.json",
+      "sha256": "b0e84ded7427d590b881f33e2035d53d8c333ef356b2397aec9bf9d37fa3e321",
+      "bytes": 2360
+    },
+    {
+      "path": "evidence/F-009.json",
+      "sha256": "f60e71ddf3860f44246839fc7d93c1850d7b2c37c0ef1d21d44d408de4a34cca",
+      "bytes": 2437
+    },
+    {
+      "path": "evidence/F-010.json",
+      "sha256": "63d8c2fedb1736864f8a2c99437e7a19d51a949df075365af818903652b9f877",
+      "bytes": 2452
+    },
+    {
+      "path": "evidence/F-011.json",
+      "sha256": "e8ef237ee8cef27820bfeb57e4438544b23093dea8d0662dbb759799595e4ef4",
+      "bytes": 2537
+    },
+    {
+      "path": "evidence/F-012.json",
+      "sha256": "02d5baba8a963bd55affeac001366a8f4ba7faa79c199fce6eae9ee93402f7f4",
+      "bytes": 2315
+    },
+    {
+      "path": "findings.json",
+      "sha256": "4e6101be9904711498e28aae739379b5fd019d36a47f6a717a3227ab1ddfcafd",
+      "bytes": 22772
+    },
+    {
+      "path": "report.json",
+      "sha256": "21485b6646db4348fc16c9806a1a7dc4f10f2c8cb77a21c5ab4827d945c61077",
+      "bytes": 47725
+    },
+    {
+      "path": "report.md",
+      "sha256": "335661e264f5592b276bdbddd3170bfbe889c1a2fd000b6bd4949b97acc8f889",
+      "bytes": 24012
+    },
+    {
+      "path": "run.json",
+      "sha256": "55be13474a38d25326bf069a1ec27e01eb5e2c4dcbc2ddaa88281ed9d7e050d0",
+      "bytes": 4325
+    }
+  ]
+}

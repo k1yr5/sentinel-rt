@@ -1,0 +1,81 @@
+{
+  "schema": "sentinel-rt/evidence/v1",
+  "finding_id": "F-007",
+  "plugin": "exposed-paths",
+  "title": "Administrative interface publicly reachable",
+  "target": "http://127.0.0.1:8088/admin",
+  "proof_type": "http",
+  "request_line": "GET /admin HTTP/1.1",
+  "request_headers": {
+    "Host": "127.0.0.1:8088",
+    "User-Agent": "sentinel-rt/0.1.0",
+    "Accept": "*/*",
+    "Accept-Encoding": "identity",
+    "Connection": "close"
+  },
+  "request_body": null,
+  "request_body_sha256": null,
+  "response_status": 200,
+  "response_reason": "OK",
+  "response_headers": [
+    {
+      "name": "Server",
+      "value": "SentinelLab/0.9.4"
+    },
+    {
+      "name": "Date",
+      "value": "Fri, 25 Dec 2026 04:21:32 GMT"
+    },
+    {
+      "name": "X-Powered-By",
+      "value": "SentinelLab"
+    },
+    {
+      "name": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "name": "Access-Control-Allow-Credentials",
+      "value": "true"
+    },
+    {
+      "name": "Access-Control-Allow-Methods",
+      "value": "GET, POST, OPTIONS"
+    },
+    {
+      "name": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Authorization"
+    },
+    {
+      "name": "Content-Type",
+      "value": "text/html; charset=utf-8"
+    },
+    {
+      "name": "Content-Length",
+      "value": "295"
+    },
+    {
+      "name": "Connection",
+      "value": "close"
+    }
+  ],
+  "body_sha256": "58a962666717bc3922c1012aa90c024c8edd98ae588c5ff612f68ec859dd954c",
+  "body_bytes": 295,
+  "body_truncated": false,
+  "body_preview": "<!doctype html> <html><head><meta charset=\"utf-8\"><title>Admin Console</title></head> <body> <h1>Admin Console</h1> <p>Welcome, administrator. This console should not be reachable without network controls.</p> <ul><li>Users</li><li>Billing exports</li><li>Feature flags</li></ul> </body></html>",
+  "timestamp": "2026-12-25T04:21:32.884Z",
+  "captured_at": "2026-12-25T04:21:32.884Z",
+  "reproduced": true,
+  "verification": {
+    "kind": "path_accessible",
+    "passed": true,
+    "detail": "HTTP 200; indicator 'Admin Console' present in 295 bytes."
+  },
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8088/admin",
+    "resolved_ip": "127.0.0.1",
+    "elapsed_ms": 1.2,
+    "error": null
+  }
+}

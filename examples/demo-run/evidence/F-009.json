@@ -1,0 +1,81 @@
+{
+  "schema": "sentinel-rt/evidence/v1",
+  "finding_id": "F-009",
+  "plugin": "directory-listing",
+  "title": "Directory listing enabled at /uploads/",
+  "target": "http://127.0.0.1:8088/uploads/",
+  "proof_type": "http",
+  "request_line": "GET /uploads/ HTTP/1.1",
+  "request_headers": {
+    "Host": "127.0.0.1:8088",
+    "User-Agent": "sentinel-rt/0.1.0",
+    "Accept": "*/*",
+    "Accept-Encoding": "identity",
+    "Connection": "close"
+  },
+  "request_body": null,
+  "request_body_sha256": null,
+  "response_status": 200,
+  "response_reason": "OK",
+  "response_headers": [
+    {
+      "name": "Server",
+      "value": "SentinelLab/0.9.4"
+    },
+    {
+      "name": "Date",
+      "value": "Fri, 25 Dec 2026 04:21:32 GMT"
+    },
+    {
+      "name": "X-Powered-By",
+      "value": "SentinelLab"
+    },
+    {
+      "name": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "name": "Access-Control-Allow-Credentials",
+      "value": "true"
+    },
+    {
+      "name": "Access-Control-Allow-Methods",
+      "value": "GET, POST, OPTIONS"
+    },
+    {
+      "name": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Authorization"
+    },
+    {
+      "name": "Content-Type",
+      "value": "text/html; charset=utf-8"
+    },
+    {
+      "name": "Content-Length",
+      "value": "453"
+    },
+    {
+      "name": "Connection",
+      "value": "close"
+    }
+  ],
+  "body_sha256": "ee09700ae29b0723f3b679faf1f2baaec7d811b6084f5debb4050ee87b212131",
+  "body_bytes": 453,
+  "body_truncated": false,
+  "body_preview": "<!doctype html> <html><head><meta charset=\"utf-8\"><title>Index of /uploads/</title></head> <body> <h1>Index of /uploads/</h1> <pre><a href=\"../\">Parent Directory</a> <a href=\"backup-2026-12-01.tar.gz\">backup-2026-12-01.tar.gz</a> 2026-12-01 04:12 48M <a href=\"employees.csv\">employees.csv</a> 2026-11-18 09:30 312K <a href=\"config.old\">config.old</a> 2026-10-02 17:05 4.0K </pre> </body></html>",
+  "timestamp": "2026-12-25T04:21:32.971Z",
+  "captured_at": "2026-12-25T04:21:32.971Z",
+  "reproduced": true,
+  "verification": {
+    "kind": "body_contains",
+    "passed": true,
+    "detail": "HTTP 200; marker 'index of /uploads/' still present."
+  },
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8088/uploads/",
+    "resolved_ip": "127.0.0.1",
+    "elapsed_ms": 1.67,
+    "error": null
+  }
+}

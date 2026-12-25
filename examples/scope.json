@@ -1,0 +1,13 @@
+{
+  "targets": [
+    "http://127.0.0.1:8088"
+  ],
+  "exclude": [],
+  "ports": [8088],
+  "rate_limit": 25,
+  "max_threads": 4,
+  "timeout": 5,
+  "max_bytes": 131072,
+  "authorized_by": "Sentinel-rt demo operator (local lab only)",
+  "engagement": "Local deliberately-vulnerable lab - zero external traffic"
+}

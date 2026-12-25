@@ -1,0 +1,7 @@
+# Run artifacts and fixtures whose raw bytes are hashed by manifest.json must
+# stay byte-exact on every platform. Disable EOL conversion for them so Git
+# never rewrites CRLF/LF after the manifest was generated.
+examples/demo-run/** -text
+examples/lab/certs/*.pem -text
+runs/** -text
+runs-*/** -text
