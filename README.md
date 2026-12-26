@@ -47,7 +47,7 @@ That wave proves demand, but it also exposes the gap `sentinel-rt` fills:
 Requirements: Python 3.10 or newer and a shell. Nothing else.
 
 ```bash
-git clone https://github.com/OWNER/sentinel-rt.git   # or use your checkout
+git clone https://github.com/k1yr5/sentinel-rt.git
 cd sentinel-rt
 python -m pip install -e .                           # console script: sentinel
 # (python -m sentinel works identically without installing)
