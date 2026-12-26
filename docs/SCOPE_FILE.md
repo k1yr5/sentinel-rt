@@ -81,7 +81,7 @@ Unknown extra keys are ignored today; they are not an error. Typos in the keys a
 
 ### YAML-lite alternative
 
-If the first non-whitespace character is not `{`, the file is parsed as a deliberately small YAML subset: top-level `key: value` lines, block lists of scalars, inline JSON lists (`["a", "b"]`), `true`/`false`, numbers, `null`/`~`, and `#` comments. Nested objects are not supported. If you need `engagement` as an object, use JSON.
+If the first non-whitespace character is not `{`, the file is parsed as a deliberately small YAML subset: top-level `key: value` lines, block lists of scalars (indented under the key or at column 0, the style PyYAML writes by default), inline JSON lists (`["a", "b"]`), `true`/`false`, numbers, `null`/`~`, and `#` comments. A leading `---` document marker is ignored. Nested objects are not supported. If you need `engagement` as an object, use JSON.
 
 ```yaml
 # sentinel-rt scope (YAML-lite: flat keys and block lists only)

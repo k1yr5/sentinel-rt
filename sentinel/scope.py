@@ -416,8 +416,15 @@ def parse_yaml_lite(text: str) -> Dict[str, Any]:
         if not line.strip():
             continue
         stripped = line.lstrip()
+        # Optional document markers at column 0 (``---`` to open, ``...`` to close).
+        if not line[:1].isspace() and stripped in ("---", "..."):
+            current_list_key = None
+            continue
         if stripped.startswith("-") and (len(stripped) == 1 or stripped[1].isspace() or stripped[1] == "-"):
-            if line[:1].isspace() and current_list_key is not None:
+            # Block list items may be indented under their key or sit at column
+            # 0: YAML calls the column-0 form an indentless sequence, and
+            # PyYAML's default block style emits it.
+            if current_list_key is not None:
                 item = stripped[1:].strip()
                 if not item:
                     raise ScopeError(f"empty list item on line {lineno}")
