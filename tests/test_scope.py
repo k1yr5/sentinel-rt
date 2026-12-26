@@ -225,6 +225,27 @@ class ScopeConfigTests(unittest.TestCase):
         with self.assertRaises(ScopeError):
             parse_yaml_lite("a:\n  nested: value\n")
 
+    def test_parse_yaml_lite_quoted_scalars_apostrophes_and_numbers(self):
+        data = parse_yaml_lite(
+            "authorized_by: 'O''Brien, Platform team'\n"
+            "engagement: \"phase 1: \\\"smoke\\\"\\tlab\"\n"
+            "note: Don't touch this # trailing comment\n"
+            "budget: 1.0e-1\n"
+            "grace: .5\n"
+            "targets:\n"
+            "  - 'host # literal' # real comment\n"
+        )
+        self.assertEqual(data["authorized_by"], "O'Brien, Platform team")
+        self.assertEqual(data["engagement"], 'phase 1: "smoke"\tlab')
+        self.assertEqual(data["note"], "Don't touch this")
+        self.assertEqual(data["budget"], 0.1)
+        self.assertEqual(data["grace"], 0.5)
+        self.assertEqual(data["targets"], ["host # literal"])
+        for bad in ('note: "dangling \\', 'note: "bad \\q escape"', 'note: "\\uD800"'):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ScopeError):
+                    parse_yaml_lite(bad + "\n")
+
     def test_parse_scope_text_rejects_non_object(self):
         with self.assertRaises(ScopeError):
             parse_scope_text("[1, 2, 3]")

@@ -276,23 +276,100 @@ def parse_rule(entry: Any) -> Rule:
     )
 
 
+_YAML_DOUBLE_ESCAPES = {
+    "0": "\x00",
+    "a": "\x07",
+    "b": "\x08",
+    "t": "\t",
+    "\t": "\t",
+    "n": "\n",
+    "v": "\x0b",
+    "f": "\x0c",
+    "r": "\r",
+    "e": "\x1b",
+    " ": " ",
+    '"': '"',
+    "/": "/",
+    "\\": "\\",
+    "N": "\x85",
+    "_": "\xa0",
+    "L": "\u2028",
+    "P": "\u2029",
+}
+
+
 def _strip_yaml_comment(line: str) -> str:
     out: List[str] = []
     quote: Optional[str] = None
-    for index, ch in enumerate(line):
-        if quote:
+    last_sig: Optional[str] = None
+    index = 0
+    length = len(line)
+    while index < length:
+        ch = line[index]
+        if quote == '"':
             out.append(ch)
-            if ch == quote:
+            if ch == "\\" and index + 1 < length:
+                out.append(line[index + 1])
+                index += 2
+                continue
+            if ch == '"':
                 quote = None
+                last_sig = '"'
+            index += 1
             continue
-        if ch in ("'", '"'):
-            quote = ch
+        if quote == "'":
             out.append(ch)
+            if ch == "'":
+                if index + 1 < length and line[index + 1] == "'":
+                    out.append("'")
+                    index += 2
+                    continue
+                quote = None
+                last_sig = "'"
+            index += 1
             continue
         if ch == "#" and (index == 0 or line[index - 1].isspace()):
             break
+        # Quotes only open a quoted scalar at a value position; an apostrophe
+        # inside a plain scalar (Don't) is an ordinary character.
+        if ch in ("'", '"') and (last_sig is None or last_sig in ":-,[{"):
+            quote = ch
+        elif not ch.isspace():
+            last_sig = ch
         out.append(ch)
+        index += 1
     return "".join(out).rstrip()
+
+
+def _unescape_double_quoted(body: str, lineno: int) -> str:
+    out: List[str] = []
+    index = 0
+    length = len(body)
+    while index < length:
+        ch = body[index]
+        if ch != "\\":
+            out.append(ch)
+            index += 1
+            continue
+        if index + 1 >= length:
+            raise ScopeError(f"dangling escape in quoted value on line {lineno}")
+        code = body[index + 1]
+        if code in _YAML_DOUBLE_ESCAPES:
+            out.append(_YAML_DOUBLE_ESCAPES[code])
+            index += 2
+            continue
+        width = {"x": 2, "u": 4, "U": 8}.get(code)
+        if width is None:
+            raise ScopeError(f"invalid escape \\{code} in quoted value on line {lineno}")
+        digits = body[index + 2 : index + 2 + width]
+        if len(digits) != width or any(c not in "0123456789abcdefABCDEF" for c in digits):
+            raise ScopeError(f"invalid escape \\{code}{digits} in quoted value on line {lineno}")
+        value = int(digits, 16)
+        if value > 0x10FFFF or 0xD800 <= value <= 0xDFFF:
+            raise ScopeError(f"escape \\{code}{digits} is not a valid Unicode scalar value on line {lineno}")
+        out.append(chr(value))
+        index += 2 + width
+    return "".join(out)
 
 
 def _yaml_scalar(text: str, lineno: int) -> Any:
@@ -302,7 +379,9 @@ def _yaml_scalar(text: str, lineno: int) -> Any:
     if value[0] in ("'", '"'):
         if len(value) < 2 or value[-1] != value[0]:
             raise ScopeError(f"unterminated quoted value on line {lineno}")
-        return value[1:-1]
+        if value[0] == "'":
+            return value[1:-1].replace("''", "'")
+        return _unescape_double_quoted(value[1:-1], lineno)
     if value.startswith("["):
         try:
             parsed = _safe_json_loads(value)
@@ -316,9 +395,9 @@ def _yaml_scalar(text: str, lineno: int) -> Any:
         return lowered == "true"
     if lowered in ("null", "~"):
         return None
-    if re.fullmatch(r"-?\d+", value):
+    if re.fullmatch(r"[-+]?\d+", value):
         return int(value)
-    if re.fullmatch(r"-?\d+\.\d+", value):
+    if re.fullmatch(r"[-+]?(?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?", value):
         return float(value)
     return value
 
