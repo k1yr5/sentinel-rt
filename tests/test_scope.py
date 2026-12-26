@@ -246,6 +246,52 @@ class ScopeConfigTests(unittest.TestCase):
                 with self.assertRaises(ScopeError):
                     parse_yaml_lite(bad + "\n")
 
+    def test_parse_yaml_lite_indentless_lists_and_document_markers(self):
+        # PyYAML's default block style puts sequence items at column 0 and
+        # dump() output can start with a "---" marker.
+        data = parse_yaml_lite(
+            "---\n"
+            "targets:\n"
+            "- https://127.0.0.1:8443\n"
+            "- 127.0.0.1\n"
+            "exclude:\n"
+            "- 127.0.0.1:9000\n"
+            "ports:\n"
+            "- 8443\n"
+            "authorized_by: Platform team\n"
+            "...\n"
+        )
+        self.assertEqual(
+            data,
+            {
+                "targets": ["https://127.0.0.1:8443", "127.0.0.1"],
+                "exclude": ["127.0.0.1:9000"],
+                "ports": [8443],
+                "authorized_by": "Platform team",
+            },
+        )
+        with self.assertRaises(ScopeError):
+            parse_yaml_lite("authorized_by: someone\n- orphan\n")
+
+    def test_from_file_yaml_lite_indentless_sequence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            yaml_path = Path(tmp) / "scope.yaml"
+            yaml_path.write_text(
+                "---\n"
+                "targets:\n"
+                "- 127.0.0.1\n"
+                "- http://127.0.0.1:8088/app\n"
+                "ports:\n"
+                "- 8088\n"
+                "authorized_by: Tester\n",
+                encoding="utf-8",
+            )
+            scope = Scope.from_file(yaml_path)
+            self.assertEqual(scope.targets_raw, ["127.0.0.1", "http://127.0.0.1:8088/app"])
+            self.assertEqual(scope.ports, [8088])
+            self.assertTrue(scope.is_allowed("127.0.0.1", 8088)[0])
+            self.assertFalse(scope.is_allowed("127.0.0.2", 8088)[0])
+
     def test_parse_scope_text_rejects_non_object(self):
         with self.assertRaises(ScopeError):
             parse_scope_text("[1, 2, 3]")
