@@ -593,8 +593,8 @@ Have a check idea that stays safe, scoped and provable? Open an issue with the "
 
 ## Related
 
-- [**binlens-mcp**](../binlens-mcp) — sibling project in the same Dec 2026 starforge crew; pairs static artifact inspection with runtime receipts.
-- [**keel-skills**](../keel-skills) — sibling project in the same Dec 2026 starforge crew; reusable agent skills for self-hosted workflows.
+- [**binlens-mcp**](https://github.com/k1yr5/binlens-mcp) — sibling project in the same Dec 2026 starforge crew; pairs static artifact inspection with runtime receipts.
+- [**keel-skills**](https://github.com/k1yr5/keel-skills) — sibling project in the same Dec 2026 starforge crew; reusable agent skills for self-hosted workflows.
 
 ---
 
